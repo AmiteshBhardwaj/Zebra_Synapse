@@ -16,9 +16,9 @@ type SectionTone = "critical" | "monitor" | "good";
 
 const STATUS_BADGE: Record<InsightStatus, string> = {
   high: "border-rose-200 bg-rose-50 text-rose-700",
-  low: "border-sky-200 bg-sky-50 text-sky-700",
+  low: "border-blue-200 bg-blue-50 text-blue-700",
   borderline: "border-amber-200 bg-amber-50 text-amber-700",
-  normal: "border-lime-200 bg-lime-50 text-lime-800",
+  normal: "border-blue-200 bg-blue-50 text-blue-800",
 };
 
 const STATUS_LABEL: Record<InsightStatus, string> = {
@@ -40,9 +40,9 @@ const SECTION_STYLES: Record<SectionTone, { ring: string; chip: string; title: s
     title: "text-amber-900",
   },
   good: {
-    ring: "border-lime-100 bg-lime-50/40",
-    chip: "bg-lime-100 text-lime-800",
-    title: "text-lime-900",
+    ring: "border-blue-100 bg-blue-50/40",
+    chip: "bg-blue-100 text-blue-800",
+    title: "text-blue-900",
   },
 };
 
@@ -188,8 +188,8 @@ export function RangeBar({
   return (
     <div className="space-y-1">
       <div className="relative h-2 overflow-hidden rounded-full border border-slate-200 bg-slate-100">
-        <div className="absolute inset-y-0 left-0 w-1/3 bg-sky-200" />
-        <div className="absolute inset-y-0 left-1/3 w-1/3 bg-lime-300" />
+        <div className="absolute inset-y-0 left-0 w-1/3 bg-blue-200" />
+        <div className="absolute inset-y-0 left-1/3 w-1/3 bg-blue-300" />
         <div className="absolute inset-y-0 left-2/3 w-1/3 bg-rose-200" />
         <div
           className={cn(
@@ -197,15 +197,15 @@ export function RangeBar({
             metric.status === "high"
               ? "bg-rose-500"
               : metric.status === "low"
-                ? "bg-sky-500"
+                ? "bg-blue-500"
                 : metric.status === "borderline"
                   ? "bg-amber-500"
-                  : "bg-lime-600",
+                  : "bg-blue-600",
           )}
           style={{ left: `calc(${pointer}% - 6px)` }}
         />
       </div>
-      <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-slate-400">
+      <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-slate-500">
         <span>Low</span>
         <span>Normal</span>
         <span>High</span>
@@ -229,8 +229,8 @@ export function InsightCard({
     <Card
       id={`biomarker-card-${metric.key}`}
       className={cn(
-        "h-full rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-200 hover:scale-[1.01] hover:shadow-md",
-        isFocused ? "ring-2 ring-lime-500 shadow-md" : "",
+        "h-full rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-200 hover:shadow-md",
+        isFocused ? "ring-2 ring-blue-500 shadow-md" : "",
       )}
       onMouseEnter={() => onHoverMetric?.(metric.key)}
       onMouseLeave={() => onHoverMetric?.(null)}
@@ -238,7 +238,7 @@ export function InsightCard({
       <CardContent className="flex h-full flex-col gap-3.5 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-slate-400">Biomarker</p>
+            <p className="text-xs font-medium text-slate-500">Biomarker</p>
             <h4 className="text-sm sm:text-base font-bold text-slate-900">{metric.label}</h4>
           </div>
           <Badge variant="outline" className={cn("text-[11px] font-semibold", STATUS_BADGE[status])}>
@@ -248,7 +248,7 @@ export function InsightCard({
 
         <div>
           <p className="text-xl font-bold text-slate-900">{getMetricValueLabel(metric)}</p>
-          <p className="text-xs text-slate-400">Reference: {metric.range}</p>
+          <p className="text-xs text-slate-500">Reference: {metric.range}</p>
         </div>
 
         <RangeBar metric={metric} />
@@ -257,11 +257,11 @@ export function InsightCard({
           <p className="text-xs text-slate-600 leading-relaxed">{explainMetric(metric)}</p>
           <ul className="space-y-1 text-xs text-slate-500">
             <li className="flex items-start gap-1.5">
-              <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-600" />
+              <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
               <span>{suggestAction(metric)}</span>
             </li>
             <li className="flex items-start gap-1.5">
-              <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+              <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
               <span>Track this marker in your next panel to confirm trend.</span>
             </li>
           </ul>
@@ -302,7 +302,7 @@ export function SectionGroup({
         </AccordionTrigger>
         <AccordionContent className="px-5 pb-5 pt-3">
           {metrics.length === 0 ? (
-            <p className="text-xs text-slate-400">No biomarkers in this section.</p>
+            <p className="text-xs text-slate-500">No biomarkers in this section.</p>
           ) : (
             <div className="space-y-5">
               {grouped.map((group) => (
@@ -346,25 +346,25 @@ export function HealthSummary({ metrics }: { metrics: MetricAssessment[] }) {
         : "All tracked biomarkers are currently in the normal range. Continue preventive habits and periodic checks.";
 
   return (
-    <Card className="overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-sm">
+    <Card className="overflow-hidden rounded-[20px] border border-slate-100 bg-white shadow-sm">
       <CardContent className="p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl space-y-1.5">
-            <div className="flex items-center gap-2 text-lime-700">
+            <div className="flex items-center gap-2 text-blue-700">
               <Sparkles className="h-4 w-4" />
               <p className="text-xs font-semibold uppercase tracking-wider">Health Summary</p>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Manrope']">{statusTitle}</h3>
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900">{statusTitle}</h3>
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{summary}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-[380px]">
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Issues</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Issues</p>
               <p className="mt-1 text-2xl font-bold text-slate-900">{issues}</p>
             </div>
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4 sm:col-span-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Critical Markers</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Critical Markers</p>
               <div className="mt-1.5 space-y-1 text-xs text-slate-700 font-medium">
                 {topCritical.length > 0 ? (
                   topCritical.map((item) => (

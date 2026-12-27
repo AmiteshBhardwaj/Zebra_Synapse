@@ -16,7 +16,6 @@ import { Label } from "../../components/ui/label";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import {
-  portalDialogClass,
   portalInputClass,
   portalPrimaryButtonClass,
   portalSecondaryButtonClass,
@@ -30,9 +29,10 @@ const UUID_RE =
 
 type Props = {
   onLinked: () => void;
+  secondary?: boolean;
 };
 
-export default function LinkPatientDialog({ onLinked }: Props) {
+export default function LinkPatientDialog({ onLinked, secondary }: Props) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [patientId, setPatientId] = useState("");
@@ -121,15 +121,15 @@ export default function LinkPatientDialog({ onLinked }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" className={`rounded-2xl shadow-sm hover:opacity-95 ${portalPrimaryButtonClass}`}>
-          <UserPlus className="w-4 h-4 mr-2" />
-          Link Patient
+        <Button type="button" className={secondary ? "clinic-button" : "clinic-action"}>
+          <UserPlus className="w-4 h-4" />
+          Link patient
         </Button>
       </DialogTrigger>
-      <DialogContent className={`${portalDialogClass} sm:max-w-md`}>
+      <DialogContent className={`clinic-dialog sm:max-w-md`}>
         <form onSubmit={(e) => void handleSubmit(e)}>
           <DialogHeader>
-            <DialogTitle className="text-slate-900 font-bold font-['Manrope']">Link a Patient</DialogTitle>
+            <DialogTitle className="text-slate-900 font-bold ">Link a Patient</DialogTitle>
             <DialogDescription className="text-slate-500 text-xs">
               Select a patient from the list or paste their profile ID from their{" "}
               <span className="font-bold text-slate-800">Account settings</span>.
@@ -138,10 +138,10 @@ export default function LinkPatientDialog({ onLinked }: Props) {
           <div className="grid gap-4 py-4">
             {availablePatients.length > 0 && (
               <div className="space-y-2">
-                <Label className="text-lime-800 font-bold text-xs">
+                <Label htmlFor="registered_patient">
                   Select Registered Patient
                 </Label>
-                <select
+                <select id="registered_patient"
                   className={`${portalSelectTriggerClass} flex h-11 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-800 focus-visible:outline-none`}
                   onChange={(e) => {
                     if (e.target.value) {
@@ -180,7 +180,7 @@ export default function LinkPatientDialog({ onLinked }: Props) {
               Cancel
             </Button>
             <Button type="submit" className={portalPrimaryButtonClass} disabled={submitting}>
-              {submitting ? "Linking…" : "Link Patient"}
+              {submitting ? "Linking…" : "Link patient"}
             </Button>
           </DialogFooter>
         </form>

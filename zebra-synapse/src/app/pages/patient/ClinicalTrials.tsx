@@ -143,8 +143,8 @@ export default function ClinicalTrials() {
 
   if (loading || panelsLoading || careLoading) {
     return (
-      <div className="h-full flex items-center justify-center p-6 bg-[#f6f8f5]">
-        <p className="text-sm text-[#A1A1AA]">Matching clinical research studies...</p>
+      <div className="pt-loading">
+        <p className="text-sm text-slate-600">Matching clinical research studies...</p>
       </div>
     );
   }
@@ -159,56 +159,35 @@ export default function ClinicalTrials() {
   }
 
   return (
-    <div className="h-full flex flex-col p-3 sm:p-4 lg:p-5 max-w-[1600px] mx-auto overflow-hidden bg-[#f6f8f5]">
-      {/* 1. COMPACT EXECUTIVE HEADER */}
-      <header className="flex shrink-0 flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 px-3.5 py-2 sm:px-4.5 sm:py-2.5 shadow-[0_4px_20px_rgba(30,100,180,0.05)] mb-2.5 sm:mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-[#0099ff] shadow-sm">
-            <FlaskConical className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 font-['Manrope'] leading-tight">
-                Clinical Trials
-              </h1>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#0284c7] uppercase tracking-wider font-['Manrope']">
-                Research Matching
-              </span>
-            </div>
-            <p className="text-[11px] font-medium text-slate-400 leading-tight">
-              Patient-facing ClinicalTrials.gov references matched to your active clinical signals.
-            </p>
-          </div>
+    <div className="pt-page pt-insights">
+      <header className="pt-heading">
+        <div>
+          <h1>Clinical Trials</h1>
+          <p>Browse studies on ClinicalTrials.gov related to your lab results.</p>
         </div>
-
-        <div className="flex items-center gap-2 text-xs font-['Manrope']">
-          <span className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-700 font-semibold shadow-2xs font-['Manrope']">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            {activePanel ? `${matches.length} Matched Categories` : "Awaiting Biomarkers"}
-          </span>
-        </div>
+        <span className="pt-stat">{activePanel ? `${matches.length} matched categories` : "Awaiting results"}</span>
       </header>
 
       {/* 2. MAIN 2-COLUMN DASHBOARD */}
       {!activePanel ? (
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Card className="rounded-[22px] bg-white border border-slate-100 p-5 shadow-sm">
+          <Card className="rounded-[20px] bg-white border border-slate-100 p-5 shadow-sm">
             <CardHeader className="p-0">
               <div className="flex items-center gap-2">
-                <FlaskConical className="h-5 w-5 text-[#0099ff]" />
-                <CardTitle className="text-base font-bold text-slate-900 font-['Manrope']">No trial matches yet</CardTitle>
+                <FlaskConical className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base font-bold text-slate-900">No trial matches yet</CardTitle>
               </div>
               <CardDescription className="text-xs text-slate-500 mt-1">
-                You have lab files on file, but no active structured biomarkers are available yet to drive clinical trial matching.
+                Your uploaded reports do not have results available for matching yet.
               </CardDescription>
             </CardHeader>
           </Card>
 
-          <Card className="rounded-[22px] bg-white border border-slate-100 p-5 shadow-sm">
+          <Card className="rounded-[20px] bg-white border border-slate-100 p-5 shadow-sm">
             <CardHeader className="p-0">
               <div className="flex items-center gap-2">
-                <Info className="h-5 w-5 text-[#0099ff]" />
-                <CardTitle className="text-base font-bold text-slate-900 font-['Manrope']">What unlocks this section</CardTitle>
+                <Info className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base font-bold text-slate-900">What unlocks this section</CardTitle>
               </div>
               <CardDescription className="text-xs text-slate-500 mt-1">
                 This view becomes active once structured biomarkers are available from your latest uploads or care records.
@@ -217,29 +196,29 @@ export default function ClinicalTrials() {
           </Card>
         </div>
       ) : (
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
+        <div className="pt-briefer">
           {/* LEFT COLUMN: MATCHED TRIALS LIST (SCROLLABLE CONTAINER) */}
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-h-0">
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-2 shrink-0">
-              <h2 className="text-xs sm:text-sm font-bold text-slate-900 font-['Manrope']">
-                Suggested Trial References ({matches.length})
+              <h2 className="text-base font-semibold text-slate-900">
+                Suggested studies ({matches.length})
               </h2>
-              <span className="text-[11px] text-slate-400 font-medium">Curated ClinicalTrials.gov Signal</span>
+              <span className="text-[11px] text-slate-500 font-medium">ClinicalTrials.gov</span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
+            <div className="pt-list">
               {matches.map((match) => (
                 <article
                   key={match.title}
-                  className="rounded-[22px] border border-slate-100 bg-white p-4 sm:p-4.5 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-sky-200 hover:shadow-md transition-all space-y-3"
+                  className="rounded-[20px] border border-slate-100 bg-white p-4 sm:p-4.5 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-blue-200 hover:shadow-md transition-all space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm sm:text-base font-bold text-slate-900 font-['Manrope']">
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900">
                           {match.title}
                         </h3>
-                        <Badge className="border border-sky-200 bg-sky-50 text-[10px] font-bold text-[#0284c7]">
+                        <Badge className="border border-blue-200 bg-blue-50 text-[11px] font-bold text-primary">
                           {match.studies.length > 0 ? `${match.studies.length} pinned` : "Search only"}
                         </Badge>
                       </div>
@@ -255,21 +234,21 @@ export default function ClinicalTrials() {
                       {match.studies.map((study) => (
                         <div
                           key={study.nctId}
-                          className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3 text-xs space-y-1 hover:bg-white hover:border-sky-200 transition-all"
+                          className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3 text-xs space-y-1 hover:bg-white hover:border-blue-200 transition-all"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <a
                               href={study.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-bold text-slate-900 hover:text-[#0099ff] inline-flex items-center gap-1 leading-snug"
+                              className="font-bold text-slate-900 hover:text-primary inline-flex items-center gap-1 leading-snug"
                             >
                               <span>{study.title}</span>
-                              <ExternalLink className="h-3 w-3 shrink-0 text-slate-400" />
+                              <ExternalLink className="h-3 w-3 shrink-0 text-slate-500" />
                             </a>
-                            <StatusPill status={study.status} className="text-[9px] px-2 py-0.2 shrink-0" />
+                            <StatusPill status={study.status} className="text-[11px] px-2 py-0.2 shrink-0" />
                           </div>
-                          <p className="text-[10px] uppercase font-mono text-slate-400">{study.nctId}</p>
+                          <p className="text-[11px] uppercase tabular-nums text-slate-500">{study.nctId}</p>
                           <p className="text-[11px] text-slate-600 leading-snug">{study.fitNote}</p>
                         </div>
                       ))}
@@ -280,11 +259,11 @@ export default function ClinicalTrials() {
                     <Button
                       asChild
                       variant="outline"
-                      className="h-8 px-3 rounded-xl border-slate-200 bg-white hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 text-xs font-semibold text-slate-700 gap-1 cursor-pointer transition-all"
+                      className="h-8 px-3 rounded-xl border-slate-200 bg-white hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-xs font-semibold text-slate-700 gap-1 cursor-pointer transition-all"
                     >
                       <a href={match.searchUrl} target="_blank" rel="noopener noreferrer">
                         <span>Browse Search on ClinicalTrials.gov</span>
-                        <ExternalLink className="h-3 w-3 text-slate-400" />
+                        <ExternalLink className="h-3 w-3 text-slate-500" />
                       </a>
                     </Button>
                   </div>
@@ -294,23 +273,23 @@ export default function ClinicalTrials() {
           </div>
 
           {/* RIGHT COLUMN: SIGNAL CONTEXT & SEARCH HELPER */}
-          <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-3 min-h-0 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+          <div className="pt-aside">
             {/* Selection Context Card */}
-            <div className="rounded-[24px] bg-white border border-slate-100 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 shrink-0">
-              <div className="flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm font-['Manrope'] border-b border-slate-100 pb-2.5">
-                <Info className="h-4 w-4 text-[#0099ff]" />
+            <div className="rounded-[20px] bg-white border border-slate-100 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 shrink-0">
+              <div className="flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm border-b border-slate-100 pb-2.5">
+                <Info className="h-4 w-4 text-primary" />
                 <span>Patient Signal Context</span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Signal Source</p>
+                  <p className="text-xs font-semibold tracking-wide text-slate-500">Signal Source</p>
                   <p className="mt-0.5 font-bold text-slate-900">{sourceLabel}</p>
                   <p className="text-[11px] text-slate-500">Recorded: {sourceDate || "Latest Active Panel"}</p>
                 </div>
 
                 <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5 space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Signal Evidence</p>
+                  <p className="text-xs font-semibold tracking-wide text-slate-500">Signal Evidence</p>
                   {signalBullets.map((bullet) => (
                     <p key={bullet} className="text-[11px] text-slate-700 leading-snug">
                       • {bullet}
@@ -324,7 +303,7 @@ export default function ClinicalTrials() {
                       <Badge
                         key={flag}
                         variant="outline"
-                        className="border-slate-200 bg-white px-2 py-0.2 text-[10px] font-bold text-slate-700"
+                        className="border-slate-200 bg-white px-2 py-0.2 text-[11px] font-bold text-slate-700"
                       >
                         {flag}
                       </Badge>
@@ -335,10 +314,10 @@ export default function ClinicalTrials() {
             </div>
 
             {/* Research Disclaimer Card */}
-            <div className="rounded-[24px] bg-white border border-slate-100 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-2.5 flex-1 flex flex-col justify-between">
+            <div className="rounded-[20px] bg-white border border-slate-100 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-2.5 flex-1 flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs sm:text-sm font-['Manrope'] border-b border-slate-100 pb-2">
-                  <ShieldCheck className="h-4 w-4 text-[#0099ff]" />
+                <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs sm:text-sm border-b border-slate-100 pb-2">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
                   <span>Clinical Research Notice</span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed mt-2">
@@ -348,7 +327,7 @@ export default function ClinicalTrials() {
 
               <Button
                 asChild
-                className="w-full h-9.5 rounded-xl bg-gradient-to-r from-[#0099ff] to-[#3b82f6] hover:from-[#0088e6] hover:to-[#2563eb] text-white font-bold text-xs shadow-[0_3px_10px_rgba(0,153,255,0.25)] hover:shadow-[0_4px_14px_rgba(0,153,255,0.35)] cursor-pointer mt-3 transition-all active:scale-[0.98]"
+                className="w-full h-9.5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs shadow-sm cursor-pointer mt-3 transition-all active:scale-[0.98]"
               >
                 <a href="https://clinicaltrials.gov" target="_blank" rel="noopener noreferrer">
                   <span>Open ClinicalTrials.gov Portal</span>

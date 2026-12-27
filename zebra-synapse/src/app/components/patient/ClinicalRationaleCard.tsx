@@ -54,7 +54,7 @@ export default function ClinicalRationaleCard({
                 <Sparkles className="w-3.5 h-3.5" />
                 Adaptive Clinical Synthesis
               </Badge>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 Goal Weight + Active Lab Synergy
               </span>
             </div>
@@ -92,7 +92,7 @@ export default function ClinicalRationaleCard({
             {/* Interactive Biomarker Badges */}
             {biomarkerImpacts.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs text-slate-400 font-medium">Active Guardrails:</span>
+                <span className="text-xs text-slate-500 font-medium">Active Guardrails:</span>
                 {biomarkerImpacts.map((imp) => (
                   <button
                     key={imp.id}
@@ -101,7 +101,7 @@ export default function ClinicalRationaleCard({
                   >
                     <HeartPulse className="w-3 h-3 text-rose-400 group-hover:scale-110 transition-transform" />
                     <span>{imp.badgeLabel}</span>
-                    <Info className="w-3 h-3 text-slate-400 ml-0.5 opacity-60 group-hover:opacity-100" />
+                    <Info className="w-3 h-3 text-slate-500 ml-0.5 opacity-60 group-hover:opacity-100" />
                   </button>
                 ))}
               </div>
@@ -137,7 +137,7 @@ export default function ClinicalRationaleCard({
                   <DialogTitle className="text-base font-bold text-white">
                     {selectedImpact.badgeLabel}
                   </DialogTitle>
-                  <DialogDescription className="text-xs text-slate-400">
+                  <DialogDescription className="text-xs text-slate-500">
                     {selectedImpact.biomarkerName} • {selectedImpact.value} {selectedImpact.unit}
                   </DialogDescription>
                 </div>
@@ -145,7 +145,7 @@ export default function ClinicalRationaleCard({
 
               <div className="space-y-3 text-xs bg-slate-900 p-4 rounded-xl border border-white/5">
                 <div>
-                  <span className="text-slate-400 font-semibold block mb-1">
+                  <span className="text-slate-500 font-semibold block mb-1">
                     Clinical Finding:
                   </span>
                   <p className="text-slate-200">{selectedImpact.clinicalRationale}</p>

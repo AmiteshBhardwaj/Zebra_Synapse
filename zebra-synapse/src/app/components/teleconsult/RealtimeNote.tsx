@@ -76,34 +76,23 @@ export default function RealtimeNote({ consultationId, initialNote }: RealtimeNo
     };
   }, [consultationId]);
 
-  if (note) {
-    return (
-      <div className="rounded-[24px] border border-cyan-500/25 bg-[#0b1021]/80 p-6 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.4)] text-slate-100 space-y-3">
-        <div className="flex items-center justify-between border-b border-cyan-500/15 pb-3">
-          <div className="flex items-center gap-2 text-cyan-400">
-            <FileText className="h-4 w-4" />
-            <h4 className="font-bold text-xs tracking-wider uppercase">Doctor's Clinical Notes</h4>
-          </div>
-          {lastUpdated && (
-            <span className="flex items-center gap-1 text-[11px] text-cyan-300/70 font-medium">
-              <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-              Updated at {lastUpdated}
-            </span>
-          )}
-        </div>
-        <div className="whitespace-pre-wrap text-slate-200 text-xs sm:text-sm leading-relaxed font-sans bg-slate-950/60 p-4 rounded-xl border border-white/5">
-          {note}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="rounded-[24px] border border-cyan-500/15 bg-cyan-950/20 p-5 backdrop-blur-xl flex items-start space-x-3.5 text-cyan-300">
-      <Info className="h-5 w-5 flex-shrink-0 mt-0.5 text-cyan-400" />
-      <p className="text-xs sm:text-sm font-medium leading-relaxed">
-        The doctor has not published clinical notes for this consultation session yet. Notes will stream here in real time as the doctor updates them.
-      </p>
-    </div>
+    <section className="rounded-[20px] border border-slate-200 bg-white p-5 text-slate-900 space-y-4" aria-live="polite">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="flex items-center gap-2 text-base font-semibold">
+          <FileText size={18} className="text-[#2856eb]" />Doctor’s notes
+        </h4>
+        {lastUpdated && (
+          <span className="flex items-center gap-1.5 text-xs text-slate-600">
+            <CheckCircle2 size={14} className="text-emerald-600" />Updated at {lastUpdated}
+          </span>
+        )}
+      </header>
+      {note ? (
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800 bg-[#f5f8fe] p-4 rounded-xl">{note}</p>
+      ) : (
+        <p className="text-sm text-slate-600">When your doctor shares a note during this call, it will appear here.</p>
+      )}
+    </section>
   );
 }

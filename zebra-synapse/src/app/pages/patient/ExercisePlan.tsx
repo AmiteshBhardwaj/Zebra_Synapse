@@ -328,8 +328,8 @@ export default function ExercisePlan({
     return (
       <PageWrapper className={embedded ? "p-4" : undefined}>
         <div className="flex items-center gap-3 text-slate-500">
-          <RefreshCw className="h-5 w-5 animate-spin text-lime-500" />
-          <span className="text-sm font-medium">Loading your exercise intelligence...</span>
+          <RefreshCw className="h-5 w-5 animate-spin text-blue-500" />
+          <span className="text-sm font-medium">Loading workouts…</span>
         </div>
       </PageWrapper>
     );
@@ -338,8 +338,8 @@ export default function ExercisePlan({
   if (!hasLabReports) {
     return (
       <LabReportsRequiredPlaceholder
-        title="7-Day AI Exercise Plan"
-        description="Evidence-based weekly workouts tailored to your lab biomarkers and BMI"
+        title="Weekly workouts"
+        description="See a weekly exercise plan based on your lab results and profile."
       />
     );
   }
@@ -350,19 +350,19 @@ export default function ExercisePlan({
       {!embedded && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-lime-500/15 text-lime-700 shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-700 shadow-sm">
               <Dumbbell className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 font-['Manrope'] leading-tight">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">
                   7-Day Exercise Plan
                 </h1>
-                <span className="rounded-full border border-lime-200 bg-lime-50 px-2 py-0.5 text-[9px] font-bold text-lime-800 uppercase tracking-wider flex items-center gap-1 font-['Manrope']">
-                  <Sparkles className="h-2.5 w-2.5 text-lime-600" /> AI Prescription
+                <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles className="h-2.5 w-2.5 text-blue-600" /> AI Prescription
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+              <p className="text-[11px] font-medium text-slate-500 mt-0.5">
                 {isAllReports
                   ? `Evidence-based conditioning tailored to your longitudinal lab profile (${panels.length} reports) & BMI.`
                   : `Conditioning protocol calibrated for report dated ${activePanel ? formatLabDate(activePanel.recorded_at) : "selected panel"}.`}
@@ -378,7 +378,7 @@ export default function ExercisePlan({
               onClick={() => setIsCustomizeOpen(true)}
               className={`h-8 rounded-xl text-xs gap-1.5 shadow-2xs font-bold ${portalSecondaryButtonClass}`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-lime-700" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-blue-700" />
               Customize Plan
             </Button>
             <Button
@@ -407,27 +407,27 @@ export default function ExercisePlan({
       )}
 
       {/* Calibrated Conditioning Protocol Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-[#0b1b36] to-slate-900 text-white p-3.5 sm:p-4 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+      <div className="rounded-2xl pt-plan-heading p-3.5 sm:p-4 border border-blue-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="h-2 w-2 rounded-full bg-lime-400 animate-pulse" />
-            <h3 className="text-sm font-bold tracking-tight font-['Manrope'] text-white">
-              Calibrated Exercise Protocol: {effectiveGoal === "muscle_strength" ? "Hypertrophy & Muscle Accumulation" : effectiveGoal === "weight_loss" ? "Metabolic Fat Oxidation & Circuit Pacing" : "Functional Longevity & Conditioning"}
+            <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Workout plan · {effectiveGoal === "muscle_strength" ? "Hypertrophy & Muscle Accumulation" : effectiveGoal === "weight_loss" ? "Metabolic Fat Oxidation & Circuit Pacing" : "Functional Longevity & Conditioning"}
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-lime-400/20 text-lime-300 border border-lime-400/30 font-['Manrope']">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-blue-400/20 text-blue-700 border border-blue-400/30">
               {dietSettings?.goal ? dietSettings.goal.replace(/_/g, " ") : effectiveGoal}
               {weeklyPaceKg ? ` (${weeklyPaceKg > 0 ? "+" : ""}${weeklyPaceKg} kg/wk)` : ""}
             </span>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed font-['Manrope']">
+          <p className="text-xs text-slate-600 leading-relaxed">
             Workouts, intensity, and calorie burns are calibrated for your physical mass (<strong>{currentWeightKg} kg</strong>) and trajectory toward <strong>{targetWeightKg} kg</strong>.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden sm:flex flex-col text-right text-[11px] text-slate-400 pr-1 font-['Manrope']">
-            <span>Weekly Target Burn: <strong className="text-emerald-300 font-mono">~{plan?.weeklyTotals?.estimatedCaloriesBurned || 0} kcal</strong></span>
-            <span>Active Days: <strong className="text-slate-200">{plan?.weeklyTotals?.workoutDaysCount || 5} days/wk</strong></span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="hidden sm:flex flex-col text-right text-[11px] text-slate-500 pr-1">
+            <span>Weekly Target Burn: <strong className="text-emerald-700 tabular-nums">~{plan?.weeklyTotals?.estimatedCaloriesBurned || 0} kcal</strong></span>
+            <span>Active Days: <strong className="text-slate-800">{plan?.weeklyTotals?.workoutDaysCount || 5} days/wk</strong></span>
           </div>
           <Button
             size="sm"
@@ -435,10 +435,10 @@ export default function ExercisePlan({
               if (onOpenCalibration) onOpenCalibration();
               else setIsCustomizeOpen(true);
             }}
-            className="h-8 px-3 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-1.5 shadow-sm transition-all cursor-pointer font-['Manrope']"
+            className="h-8 px-3 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Recalibrate Protocol</span>
+            <span>Edit goals</span>
           </Button>
         </div>
       </div>
@@ -446,16 +446,16 @@ export default function ExercisePlan({
       {/* 7-Day Interactive Day Selector Strip */}
       <div className="rounded-2xl bg-white border border-slate-100 p-2 sm:p-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] shrink-0">
         <div className="flex items-center justify-between mb-1.5 px-1">
-          <h2 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 font-['Manrope']">
-            <Calendar className="h-3.5 w-3.5 text-lime-600" /> 7-Day Weekly Schedule
+          <h2 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5 text-blue-600" /> This week
           </h2>
-          <div className="flex items-center gap-2 text-[10px] text-slate-400">
+          <div className="flex items-center gap-2 text-[11px] text-slate-500">
             <span>{weeklyStats.completedCount}/{weeklyStats.totalExercises} done ({weeklyStats.percent}%)</span>
             {embedded && (
               <button
                 type="button"
                 onClick={() => setIsCustomizeOpen(true)}
-                className="text-[10px] font-bold text-lime-700 hover:underline flex items-center gap-0.5 cursor-pointer ml-1"
+                className="text-[11px] font-bold text-blue-700 hover:underline flex items-center gap-0.5 cursor-pointer ml-1"
               >
                 <SlidersHorizontal className="h-2.5 w-2.5" /> Customize
               </button>
@@ -463,7 +463,7 @@ export default function ExercisePlan({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+        <div className="pt-week">
           {plan?.days.map((day) => {
             const isSelected = day.dayNumber === selectedDayNum;
             const dayExIds = [
@@ -482,32 +482,32 @@ export default function ExercisePlan({
                 onClick={() => setSelectedDayNum(day.dayNumber)}
                 className={`py-1 px-1.5 sm:px-2 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between cursor-pointer ${
                   isSelected
-                    ? "bg-[#84cc16] border-[#73b512] text-slate-950 font-bold shadow-2xs"
+                    ? "bg-primary border-[#1744cf] text-white font-bold shadow-2xs"
                     : isDayFinished
                     ? "bg-emerald-50 border-emerald-200 text-emerald-900"
                     : "bg-slate-50/70 border-slate-200 hover:bg-slate-100 text-slate-700"
                 }`}
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-[10px] font-mono font-extrabold tracking-wider uppercase">
+                  <span className="text-[11px] tabular-nums font-bold tracking-wider uppercase">
                     {day.dayName.slice(0, 3)}
                   </span>
                   {isDayFinished ? (
                     <CheckCircle2 className="h-3 w-3 text-emerald-700" />
                   ) : day.restDay ? (
-                    <span className={`text-[8px] px-1 rounded font-mono font-semibold ${isSelected ? "bg-black/15 text-slate-950" : "bg-purple-100 text-purple-800"}`}>
+                    <span className={`text-[11px] px-1 rounded tabular-nums font-semibold ${isSelected ? "bg-black/15 text-slate-950" : "bg-purple-100 text-purple-800"}`}>
                       Rest
                     </span>
                   ) : (
-                    <Circle className={`h-2.5 w-2.5 ${isSelected ? "text-slate-900/60" : "text-slate-300"}`} />
+                    <Circle className={`h-2.5 w-2.5 ${isSelected ? "text-white" : "text-slate-300"}`} />
                   )}
                 </div>
 
                 <div className="mt-1 min-w-0">
-                  <div className={`text-[10px] font-bold truncate ${isSelected ? "text-slate-950" : "text-slate-800"}`}>
+                  <div className={`text-[11px] font-bold truncate ${isSelected ? "text-white" : "text-slate-800"}`}>
                     {day.focus}
                   </div>
-                  <div className={`flex items-center gap-1 text-[9px] font-mono truncate ${isSelected ? "text-slate-900/80" : "text-slate-400"}`}>
+                  <div className={`flex items-center gap-1 text-[11px] tabular-nums truncate ${isSelected ? "text-white" : "text-slate-500"}`}>
                     <span>{day.estimatedDurationMin}m</span>
                     <span>•</span>
                     <span>{day.estimatedCalories}kcal</span>
@@ -525,15 +525,15 @@ export default function ExercisePlan({
           {/* Day Detail Header Bar */}
           <div className="rounded-2xl bg-white border border-slate-100 p-2.5 sm:p-3 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <Badge variant="outline" className="text-[10px] font-bold border-lime-200 text-lime-800 bg-lime-50 px-2 py-0.5">
+              <Badge variant="outline" className="text-[11px] font-bold border-blue-200 text-blue-800 bg-blue-50 px-2 py-0.5">
                 Day {currentDayWorkout.dayNumber} • {currentDayWorkout.dayName}
               </Badge>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 font-['Manrope'] truncate">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
                 {currentDayWorkout.focus}
               </h3>
               <Badge
                 variant="outline"
-                className={`text-[9px] font-bold px-1.5 py-0.2 ${
+                className={`text-[11px] font-bold px-1.5 py-0.2 ${
                   currentDayWorkout.restDay
                     ? "border-purple-200 text-purple-800 bg-purple-50"
                     : "border-emerald-200 text-emerald-800 bg-emerald-50"
@@ -542,7 +542,7 @@ export default function ExercisePlan({
                 {currentDayWorkout.intensity}
               </Badge>
               {currentDayWorkout.targetHeartRateBpm && (
-                <span className="text-[10px] text-slate-500 hidden sm:flex items-center gap-1 font-mono">
+                <span className="text-[11px] text-slate-500 hidden sm:flex items-center gap-1 tabular-nums">
                   <HeartPulse className="h-3 w-3 text-rose-500 shrink-0" />
                   HR Zone: <strong className="text-slate-800">{currentDayWorkout.targetHeartRateBpm}</strong>
                 </span>
@@ -553,13 +553,13 @@ export default function ExercisePlan({
                   {currentDayWorkout.biomarkerBadges.map((badge, idx) => (
                     <Badge
                       key={idx}
-                      className="bg-emerald-50 text-emerald-800 border-emerald-200 text-[9px] font-semibold"
+                      className="bg-emerald-50 text-emerald-800 border-emerald-200 text-[11px] font-semibold"
                     >
                       {badge}
                     </Badge>
                   ))}
                   {currentDayWorkout.biomarkerReason && (
-                    <span className="text-[10px] text-emerald-700 italic hidden md:inline">
+                    <span className="text-[11px] text-emerald-700 italic hidden md:inline">
                       • {currentDayWorkout.biomarkerReason}
                     </span>
                   )}
@@ -568,11 +568,11 @@ export default function ExercisePlan({
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-[10px] text-slate-500 flex items-center gap-1 font-mono">
+              <span className="text-[11px] text-slate-500 flex items-center gap-1 tabular-nums">
                 <Flame className="h-3 w-3 text-amber-500" /> ~{currentDayWorkout.estimatedCalories} kcal
               </span>
-              <span className="text-[10px] text-slate-500 flex items-center gap-1 font-mono">
-                <Clock className="h-3 w-3 text-lime-600" /> {currentDayWorkout.estimatedDurationMin} mins
+              <span className="text-[11px] text-slate-500 flex items-center gap-1 tabular-nums">
+                <Clock className="h-3 w-3 text-blue-600" /> {currentDayWorkout.estimatedDurationMin} mins
               </span>
 
               {currentDayWorkout.restDay && (
@@ -580,7 +580,7 @@ export default function ExercisePlan({
                   size="sm"
                   variant="outline"
                   onClick={() => toggleItemCompletion(`day_rest_${currentDayWorkout.dayNumber}`)}
-                  className={`h-7 text-[10px] rounded-xl border px-2.5 font-bold ${
+                  className={`h-7 text-[11px] rounded-xl border px-2.5 font-bold ${
                     completedItems[`day_rest_${currentDayWorkout.dayNumber}`]
                       ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                       : "border-purple-200 bg-purple-50 text-purple-800 hover:bg-purple-100"
@@ -627,11 +627,11 @@ export default function ExercisePlan({
                 <div className="flex items-center justify-between border-b border-amber-200/50 pb-1.5">
                   <div className="flex items-center gap-1.5">
                     <Flame className="h-3.5 w-3.5 text-amber-500" />
-                    <h4 className="text-[11px] font-bold text-amber-900 uppercase tracking-wider font-['Manrope']">
+                    <h4 className="text-[11px] font-bold text-amber-900 uppercase tracking-wider">
                       Phase 1: Warm-Up
                     </h4>
                   </div>
-                  <span className="text-[9px] font-mono font-bold text-amber-800 bg-amber-100/70 px-1.5 py-0.2 rounded">
+                  <span className="text-[11px] tabular-nums font-bold text-amber-800 bg-amber-100/70 px-1.5 py-0.2 rounded">
                     ~5 mins
                   </span>
                 </div>
@@ -649,15 +649,15 @@ export default function ExercisePlan({
               </div>
 
               {/* PHASE 2: MAIN CONDITIONING & STRENGTH ROUTINE */}
-              <div className="rounded-2xl bg-lime-50/30 border border-lime-200/60 p-2.5 sm:p-3 space-y-2">
-                <div className="flex items-center justify-between border-b border-lime-200/50 pb-1.5">
+              <div className="rounded-2xl bg-blue-50/30 border border-blue-200/60 p-2.5 sm:p-3 space-y-2">
+                <div className="flex items-center justify-between border-b border-blue-200/50 pb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <Zap className="h-3.5 w-3.5 text-lime-600" />
-                    <h4 className="text-[11px] font-bold text-lime-900 uppercase tracking-wider font-['Manrope']">
+                    <Zap className="h-3.5 w-3.5 text-blue-600" />
+                    <h4 className="text-[11px] font-bold text-blue-900 uppercase tracking-wider">
                       Phase 2: Main Routine
                     </h4>
                   </div>
-                  <span className="text-[9px] font-mono font-bold text-lime-800 bg-lime-100/70 px-1.5 py-0.2 rounded">
+                  <span className="text-[11px] tabular-nums font-bold text-blue-800 bg-blue-100/70 px-1.5 py-0.2 rounded">
                     {currentDayWorkout.mainWorkout?.length || 0} exercises
                   </span>
                 </div>
@@ -679,11 +679,11 @@ export default function ExercisePlan({
                 <div className="flex items-center justify-between border-b border-emerald-200/50 pb-1.5">
                   <div className="flex items-center gap-1.5">
                     <Activity className="h-3.5 w-3.5 text-emerald-600" />
-                    <h4 className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider font-['Manrope']">
+                    <h4 className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider">
                       Phase 3: Cool-Down
                     </h4>
                   </div>
-                  <span className="text-[9px] font-mono font-bold text-emerald-800 bg-emerald-100/70 px-1.5 py-0.2 rounded">
+                  <span className="text-[11px] tabular-nums font-bold text-emerald-800 bg-emerald-100/70 px-1.5 py-0.2 rounded">
                     ~5 mins
                   </span>
                 </div>
@@ -700,7 +700,7 @@ export default function ExercisePlan({
 
                   {/* Physiological Rationale Note */}
                   {currentDayWorkout.recoveryTip && (
-                    <div className="p-2 rounded-xl bg-white border border-emerald-100 text-[10px] text-emerald-950 leading-relaxed flex items-start gap-1.5 mt-2">
+                    <div className="p-2 rounded-xl bg-white border border-emerald-100 text-[11px] text-emerald-950 leading-relaxed flex items-start gap-1.5 mt-2">
                       <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
                         <strong className="font-bold text-emerald-900">Recovery Rationale: </strong>
@@ -717,10 +717,10 @@ export default function ExercisePlan({
 
       {/* Customize & Regenerate Modal */}
       <Dialog open={isCustomizeOpen} onOpenChange={setIsCustomizeOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white border-slate-100 text-slate-800 rounded-[24px] shadow-xl p-6">
+        <DialogContent className="pt-form sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white border-slate-100 text-slate-800 rounded-[20px] shadow-xl p-6">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-lime-600" /> Customize Exercise Prescription
+              <SlidersHorizontal className="h-4 w-4 text-blue-600" /> Customize Exercise Prescription
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
               Adjust your training parameters and physical considerations. The AI will recalculate your 7-day routine while strictly adhering to your clinical profile.
@@ -798,7 +798,7 @@ export default function ExercisePlan({
                   <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
                   Joint Sensitivity & Physical Limitations
                 </Label>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-500">
                   {physicalLimitations.length > 0 ? `${physicalLimitations.length} selected` : "None"}
                 </span>
               </div>
@@ -822,7 +822,7 @@ export default function ExercisePlan({
                         </span>
                         {isSelected && <Check className="w-3 h-3 text-amber-600 shrink-0" />}
                       </div>
-                      <p className="mt-0.5 text-[10px] text-slate-500 leading-tight">
+                      <p className="mt-0.5 text-[11px] text-slate-500 leading-tight">
                         {lim.desc}
                       </p>
                     </button>
@@ -862,7 +862,7 @@ export default function ExercisePlan({
                 setIsCustomizeOpen(false);
                 toast.success("Regenerating tailored exercise plan...");
               }}
-              className="bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs rounded-2xl"
+              className="bg-primary hover:bg-blue-700 text-white font-bold text-xs rounded-2xl"
             >
               Apply & Regenerate
             </Button>
@@ -889,14 +889,14 @@ function ExerciseRow({
       className={`p-2.5 rounded-xl border transition-all duration-150 cursor-pointer flex items-start gap-2 group shadow-2xs ${
         isCompleted
           ? "bg-emerald-50/60 border-emerald-200 opacity-80"
-          : "bg-white border-slate-200/90 hover:border-lime-400 hover:bg-lime-50/20 text-slate-800"
+          : "bg-white border-slate-200/90 hover:border-blue-400 hover:bg-blue-50/20 text-slate-800"
       }`}
     >
       <div className="mt-0.5 shrink-0">
         {isCompleted ? (
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
         ) : (
-          <Circle className="h-4 w-4 text-slate-300 group-hover:text-lime-600 transition-colors" />
+          <Circle className="h-4 w-4 text-slate-300 group-hover:text-blue-600 transition-colors" />
         )}
       </div>
 
@@ -904,16 +904,16 @@ function ExerciseRow({
         <div className="flex items-center justify-between gap-1 flex-wrap">
           <h5
             className={`text-xs font-bold truncate ${
-              isCompleted ? "line-through text-slate-400" : "text-slate-900"
+              isCompleted ? "line-through text-slate-500" : "text-slate-900"
             }`}
           >
             {exercise.name}
           </h5>
 
           {/* Volume stats (Sets, Reps, Rest) */}
-          <div className="flex items-center gap-1 text-[10px] font-mono text-slate-500 shrink-0">
+          <div className="flex items-center gap-1 text-[11px] tabular-nums text-slate-500 shrink-0">
             {exercise.sets && exercise.reps && (
-              <span className="text-lime-800 font-bold bg-lime-50 px-1 py-0.2 rounded">
+              <span className="text-blue-800 font-bold bg-blue-50 px-1 py-0.2 rounded">
                 {exercise.sets}×{exercise.reps}
               </span>
             )}
@@ -923,13 +923,13 @@ function ExerciseRow({
               </span>
             )}
             {exercise.restSec && (
-              <span className="text-slate-400">• {exercise.restSec}s</span>
+              <span className="text-slate-500">• {exercise.restSec}s</span>
             )}
           </div>
         </div>
 
         {/* Target muscles & equipment */}
-        <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-400 truncate">
+        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500 truncate">
           <span className="text-slate-600 font-semibold">Target:</span> {exercise.targetMuscles}
           {exercise.equipment && (
             <>
@@ -946,7 +946,7 @@ function ExerciseRow({
 
         {/* Safety Note */}
         {exercise.safetyNote && (
-          <div className="mt-1 text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 flex items-center gap-1 font-medium truncate">
+          <div className="mt-1 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 flex items-center gap-1 font-medium truncate">
             <ShieldCheck className="h-3 w-3 text-amber-600 shrink-0" />
             <span className="truncate">{exercise.safetyNote}</span>
           </div>

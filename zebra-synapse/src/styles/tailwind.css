@@ -1,10 +1,8 @@
 @import 'tailwindcss' source(none);
+@import 'tw-animate-css';
 @source '../**/*.{js,ts,jsx,tsx}';
 
 @theme {
-  --font-family-inter: 'Inter', sans-serif;
-  --font-family-playfair: 'Playfair Display', serif;
-  --font-family-display: 'Sora', sans-serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
 }
-
-@import 'tw-animate-css';

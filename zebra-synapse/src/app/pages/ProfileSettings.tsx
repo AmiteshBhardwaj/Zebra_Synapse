@@ -1,66 +1,81 @@
 import { useEffect, useMemo, useState } from "react";
+import type { Profile } from "../../auth/types";
 import { useAuth } from "../../auth/AuthContext";
-import { getSupabase } from "../../lib/supabase";
 import { calculateBmi, getBmiCategory } from "../../lib/careRelationships";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import {
-  Copy,
-  Check,
-  ShieldCheck,
-  UserCircle2,
-  Sparkles,
-  Ruler,
-  Scale,
-  Activity,
-  HeartPulse,
-  Utensils,
-  Leaf,
-  Flame,
-  Apple,
-  Save,
-  User,
-  Shield,
-  Clock,
-  Info,
-  XCircle,
-} from "lucide-react";
+import { Copy, Check, HeartPulse, Utensils, Save, UserRound, Loader2, IdCard } from "lucide-react";
+import "../../styles/account.css";
 import { toast } from "sonner";
 
 type UnitSystem = "metric" | "imperial";
 type SettingsTab = "identity" | "vitals" | "diet";
 
+const TABS = [
+  { id: "identity", label: "Profile & identity", compact: "Profile", icon: UserRound },
+  { id: "vitals", label: "Body metrics & vitals", compact: "Vitals", icon: HeartPulse },
+  { id: "diet", label: "Diet & health preferences", compact: "Diet", icon: Utensils },
+] as const;
+
 const DIET_TYPES = [
-  { id: "omnivore", label: "Non-Vegetarian (Omnivore)", desc: "Meat, poultry, seafood, dairy & plants" },
-  { id: "vegetarian", label: "Vegetarian", desc: "Plant foods & dairy (lacto-veg), no meat/seafood" },
-  { id: "vegan", label: "Vegan", desc: "100% plant-based, zero animal products or dairy" },
-  { id: "eggetarian", label: "Eggetarian", desc: "Vegetarian plus eggs, no meat or seafood" },
-  { id: "pescatarian", label: "Pescatarian", desc: "Vegetarian plus fish and seafood" },
-  { id: "jain", label: "Jain Vegetarian", desc: "Vegetarian without root vegetables (onion, garlic, potato)" },
-  { id: "keto", label: "Ketogenic / Low Carb", desc: "High healthy fats, moderate protein, very low carbs" },
-  { id: "halal", label: "Halal", desc: "Conforms to Islamic dietary guidelines" },
-  { id: "kosher", label: "Kosher", desc: "Conforms to Jewish dietary laws" },
+  { id: "omnivore", label: "Omnivore" },
+  { id: "vegetarian", label: "Vegetarian" },
+  { id: "vegan", label: "Vegan" },
+  { id: "eggetarian", label: "Eggetarian" },
+  { id: "pescatarian", label: "Pescatarian" },
+  { id: "jain", label: "Jain vegetarian" },
+  { id: "keto", label: "Keto / low carb" },
+  { id: "halal", label: "Halal" },
+  { id: "kosher", label: "Kosher" },
 ];
 
 const FOOD_ALLERGIES = [
-  { id: "lactose", label: "Lactose Intolerant", badge: "Dairy Free" },
-  { id: "gluten", label: "Gluten / Celiac", badge: "Gluten Free" },
-  { id: "peanuts", label: "Peanuts & Tree Nuts", badge: "Nut Free" },
-  { id: "shellfish", label: "Shellfish & Crustaceans", badge: "Allergen" },
-  { id: "soy", label: "Soy & Soybeans", badge: "Soy Free" },
-  { id: "eggs", label: "Eggs", badge: "Egg Free" },
-  { id: "sesame", label: "Sesame", badge: "Allergen" },
+  { id: "lactose", label: "Lactose intolerance" },
+  { id: "gluten", label: "Gluten / celiac" },
+  { id: "peanuts", label: "Peanuts & tree nuts" },
+  { id: "shellfish", label: "Shellfish" },
+  { id: "soy", label: "Soy" },
+  { id: "eggs", label: "Eggs" },
+  { id: "sesame", label: "Sesame" },
 ];
 
 const DIETARY_CONDITIONS = [
-  { id: "gerd", label: "GERD / Acid Reflux", desc: "Avoid high-acid, citrus, fried, caffeine & late dinners" },
-  { id: "ibs", label: "IBS (Low FODMAP)", desc: "Gentle, soothing digestive nutrition" },
-  { id: "diabetes", label: "Diabetes / Low Glycemic", desc: "Complex carbs, high fiber, steady glycemic response" },
-  { id: "hypertension", label: "Hypertension / Low Sodium", desc: "DASH diet principles, strictly < 2,000mg sodium daily" },
-  { id: "kidney_disease", label: "Renal / Kidney Support", desc: "Monitored potassium, phosphorus & balanced protein" },
-  { id: "gout", label: "Gout / Low Purine", desc: "Limit red meat, organ meats, shellfish, alcohol" },
+  { id: "gerd", label: "GERD / acid reflux" },
+  { id: "ibs", label: "IBS / low FODMAP" },
+  { id: "diabetes", label: "Diabetes / low glycemic" },
+  { id: "hypertension", label: "Hypertension / low sodium" },
+  { id: "kidney_disease", label: "Kidney support" },
+  { id: "gout", label: "Gout / low purine" },
 ];
+
+function Choices({ title, items, selected, onSelect, single = false }: {
+  title: string;
+  items: Array<{ id: string; label: string }>;
+  selected: string[];
+  onSelect: (id: string) => void;
+  single?: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend>{title}</legend>
+      <div className={single ? "settings-picks settings-diet" : "settings-picks"}>
+        {items.map(({ id, label }) => (
+          <button type="button" key={id} aria-pressed={selected.includes(id)} onClick={() => onSelect(id)}>
+            {selected.includes(id) && <Check size={15} aria-hidden="true" />}<span>{label}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function IdArt() {
+  return (
+    <svg className="settings-id-art" viewBox="0 0 400 220" fill="none" aria-hidden="true">
+      {Array.from({ length: 38 }, (_, i) => (
+        <path key={i} d={`M -20 ${75 + 6 * i} Q 110 ${195 - i * 2} 208 ${90 + i * 3} T 430 ${-12 + 7 * i}`} stroke="currentColor" strokeWidth="1" />
+      ))}
+    </svg>
+  );
+}
 
 export default function ProfileSettings() {
   const { user, profile, refreshProfile, updateProfile } = useAuth();
@@ -92,7 +107,7 @@ export default function ProfileSettings() {
 
   // Diet & Metabolic Goals states
   const dietStorageKey = `zebra_diet_settings_${user?.id || "default"}`;
-  const [activityLevel, setActivityLevel] = useState<string>(() => {
+  const [activityLevel] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(`zebra_diet_settings_${user?.id || "default"}`);
       return saved ? JSON.parse(saved).activityLevel || "moderate" : "moderate";
@@ -100,7 +115,7 @@ export default function ProfileSettings() {
       return "moderate";
     }
   });
-  const [dietGoal, setDietGoal] = useState<string>(() => {
+  const [dietGoal] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(`zebra_diet_settings_${user?.id || "default"}`);
       return saved ? JSON.parse(saved).goal || "maintain_longevity" : "maintain_longevity";
@@ -108,7 +123,7 @@ export default function ProfileSettings() {
       return "maintain_longevity";
     }
   });
-  const [targetWeightKg, setTargetWeightKg] = useState<string>(() => {
+  const [targetWeightKg] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(`zebra_diet_settings_${user?.id || "default"}`);
       return saved && JSON.parse(saved).targetWeightKg ? String(JSON.parse(saved).targetWeightKg) : "";
@@ -275,7 +290,7 @@ export default function ProfileSettings() {
       return;
     }
     setSaving(true);
-    const patch: Record<string, string | number | null | string[]> = {
+    const patch: Partial<Profile> = {
       full_name: fullName.trim() || null,
     };
     if (profile.role === "doctor") {
@@ -334,549 +349,222 @@ export default function ProfileSettings() {
       }
     }
 
-    const { error } = await updateProfile(patch as any);
-    await refreshProfile();
-    setSaving(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      const { error } = await updateProfile(patch);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      await refreshProfile();
+      toast.success("Settings saved.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to save your settings.");
+    } finally {
+      setSaving(false);
     }
-    toast.success("All settings saved successfully!");
   };
 
   if (!profile || !user) {
     return (
-      <div className="h-full flex items-center justify-center p-6 bg-[#f6f8f5]">
-        <p className="text-sm text-[#A1A1AA]">Loading settings...</p>
+      <div className="flex h-full items-center justify-center gap-2 p-6 text-sm text-slate-600" role="status">
+        <Loader2 className="size-4 animate-spin" /> Loading settings...
       </div>
     );
   }
 
-  return (
-    <div className="h-full flex flex-col p-3 sm:p-4 lg:p-5 max-w-[1600px] mx-auto overflow-hidden bg-[#f6f8f5]">
-      {/* 1. TOP HEADER BAR */}
-      <header className="flex shrink-0 flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-slate-200/80 mb-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-[#0099ff] shadow-sm">
-            <UserCircle2 className="h-5 w-5 sm:h-6 sm:w-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 font-['Manrope']">
-                Account Settings
-              </h1>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#0284c7] uppercase tracking-wider">
-                {profile.role}
-              </span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1">
-              {profile.role === "patient"
-                ? "Manage personal identity, physical vitals, BMI tracking, and nutrition preferences."
-                : "Manage clinical credentials, display name, and portal preferences."}
-            </p>
-          </div>
-        </div>
+  const isPatient = profile.role === "patient";
+  const isMetric = unitSystem === "metric";
+  const tab = isPatient ? activeTab : "identity";
+  const displayName = fullName.trim() || (isPatient ? "Patient" : "Doctor");
+  const initials = displayName.replace(/^Dr\.?\s+/i, "").split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
-        <div className="flex items-center gap-2.5">
-          <Button
-            onClick={() => void handleSave()}
-            disabled={saving}
-            className="h-9 sm:h-10 px-5 rounded-xl sm:rounded-2xl bg-[#00a8ff] hover:bg-[#0095e6] text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_4px_14px_rgba(0,168,255,0.25)] hover:shadow-[0_6px_20px_rgba(0,168,255,0.35)] transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
-          >
-            {saving ? (
-              <div className="h-3.5 w-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-            ) : (
-              <Save className="h-3.5 w-3.5" />
-            )}
-            <span>{saving ? "Saving..." : "Save Settings"}</span>
-          </Button>
+  return (
+    <form className="settings-page" onSubmit={handleSave}>
+      <header className="settings-header">
+        <div>
+          <h1>Account settings</h1>
+          <p>{isPatient ? "Manage your profile, measurements and dietary preferences." : "Manage your display name and medical license."}</p>
         </div>
       </header>
 
-      {/* 2. TOP SEGMENTED NAVIGATION TABS (MATCHING APPOINTMENTS BLUE) */}
-      <div className="mb-3.5 shrink-0">
-        <div className="inline-flex items-center gap-1 p-1 bg-slate-200/60 rounded-2xl">
-          <button
-            type="button"
-            onClick={() => setActiveTab("identity")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === "identity"
-                ? "bg-[#00a8ff] text-white shadow-sm shadow-[#00a8ff]/25"
-                : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
-            }`}
-          >
-            <User className="h-3.5 w-3.5" />
-            <span>Profile & Identity</span>
-          </button>
-
-          {profile.role === "patient" && (
-            <>
-              <button
-                type="button"
-                onClick={() => setActiveTab("vitals")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === "vitals"
-                    ? "bg-[#00a8ff] text-white shadow-sm shadow-[#00a8ff]/25"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
-                }`}
-              >
-                <HeartPulse className="h-3.5 w-3.5" />
-                <span>Body Metrics & Vitals</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("diet")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === "diet"
-                    ? "bg-[#00a8ff] text-white shadow-sm shadow-[#00a8ff]/25"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
-                }`}
-              >
-                <Utensils className="h-3.5 w-3.5" />
-                <span>Diet & Health Preferences</span>
-              </button>
-            </>
-          )}
+      {isPatient && (
+        <div className="settings-tabs" role="group" aria-label="Settings sections">
+          {TABS.map(({ id, icon: Icon, label, compact }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={tab === id}
+              onClick={() => setActiveTab(id)}
+              aria-label={label}
+            >
+              <Icon size={17} />
+              <span className="settings-tab-full">{label}</span>
+              <span className="settings-tab-short">{compact}</span>
+            </button>
+          ))}
         </div>
-      </div>
+      )}
 
-      {/* 3. ACTIVE TAB CONTENT AREA */}
-      <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
-        {/* TAB 1: PROFILE & IDENTITY */}
-        {activeTab === "identity" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* Left Column: Form Details */}
-            <div className="lg:col-span-7 rounded-[26px] bg-white border border-slate-100 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <Sparkles className="h-4.5 w-4.5 text-[#0099ff]" />
+      <div key={tab} className="settings-grid">
+        {tab === "identity" && (
+          <>
+            <section className="settings-panel">
+              <div className="settings-person">
+                <span aria-hidden="true">{initials}</span>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 font-['Manrope']">Personal Identification</h2>
-                  <p className="text-xs text-slate-500">Your registered credentials used across Zebra Synapse.</p>
+                  <h2>{displayName}</h2>
+                  <p>{isPatient ? "Patient" : "Doctor"} account</p>
                 </div>
               </div>
-
-              <div className="space-y-3.5 max-w-lg">
-                <div className="space-y-1.5">
-                  <Label htmlFor="full_name" className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                    Full Legal / Display Name
-                  </Label>
-                  <Input
-                    id="full_name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Your full name"
-                    className="h-11 rounded-2xl border-slate-200 text-xs sm:text-sm bg-slate-50/50 focus-visible:ring-[#00a8ff]"
-                  />
+              <label>
+                Full name
+                <input id="full_name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" placeholder="Your full name" />
+              </label>
+              {!isPatient && (
+                <label>
+                  Physician license number
+                  <input id="license" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} placeholder="MD-948201-CAL" />
+                </label>
+              )}
+              {user.email && (
+                <div>
+                  <label>
+                    Email address
+                    <input type="email" value={user.email} readOnly />
+                  </label>
+                  <p className="account-hint">You use this address to sign in.</p>
                 </div>
-
-                {profile.role === "doctor" && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="license" className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                      Physician License Number
-                    </Label>
-                    <Input
-                      id="license"
-                      value={licenseNumber}
-                      onChange={(e) => setLicenseNumber(e.target.value)}
-                      placeholder="e.g. MD-948201-CAL"
-                      className="h-11 rounded-2xl border-slate-200 text-xs sm:text-sm bg-slate-50/50 focus-visible:ring-[#00a8ff]"
-                    />
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                    Clinical Linkage & Teleconsultation ID
-                  </Label>
-                  <div className="flex items-center justify-between rounded-2xl bg-slate-50 border border-slate-200/80 p-3 text-xs">
-                    <div className="truncate pr-2">
-                      <p className="text-[10px] font-mono uppercase text-slate-400 font-bold">Secure ID</p>
-                      <p className="font-mono text-slate-900 text-xs sm:text-sm font-semibold truncate">{user?.id}</p>
-                    </div>
-                    <Button
-                      size="sm"
-                      type="button"
-                      variant="outline"
-                      onClick={copyId}
-                      className="h-8 px-3 rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold shrink-0"
-                    >
-                      {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 mr-1" /> : <Copy className="h-3.5 w-3.5 mr-1" />}
-                      <span>{copied ? "Copied" : "Copy ID"}</span>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Security & Role Summary */}
-            <div className="lg:col-span-5 flex flex-col gap-3">
-              <div className="rounded-[26px] bg-white border border-slate-100 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3">
-                <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <ShieldCheck className="h-4.5 w-4.5 text-[#0099ff]" />
-                  <h3 className="text-sm font-bold text-slate-900 font-['Manrope']">Account & Security Status</h3>
-                </div>
-                <div className="space-y-2 text-xs text-slate-600">
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="font-bold text-slate-700">Account Type</span>
-                    <span className="capitalize font-bold text-[#0284c7] bg-sky-100 px-2 py-0.5 rounded-md">
-                      {profile.role}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="font-bold text-slate-700">Data Encryption</span>
-                    <span className="font-bold text-emerald-700 flex items-center gap-1">
-                      <Check className="h-3 w-3" /> AES-256 GCM
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              )}
+            </section>
+            <aside className="settings-id">
+              <IdArt />
+              <div><IdCard size={22} /><h2>Clinical ID</h2></div>
+              <p>{isPatient
+                ? "Your doctor can use this ID to link your records to their account."
+                : "This ID identifies your doctor profile in Zebra Synapse."}</p>
+              <code>{user.id}</code>
+              <button type="button" onClick={copyId} aria-live="polite">
+                {copied ? <><Check size={16} /> Copied</> : <><Copy size={16} /> Copy ID</>}
+              </button>
+            </aside>
+          </>
         )}
 
-        {/* TAB 2: BODY METRICS & VITALS */}
-        {activeTab === "vitals" && profile.role === "patient" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* Left Column: Demographics & Inputs */}
-            <div className="lg:col-span-7 rounded-[26px] bg-white border border-slate-100 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <HeartPulse className="h-4.5 w-4.5 text-[#0099ff]" />
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900 font-['Manrope']">Demographics & Physical Metrics</h2>
-                    <p className="text-xs text-slate-500">Essential measurements for personalized lab insights.</p>
-                  </div>
-                </div>
-
-                {/* Unit Switcher */}
-                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setUnitSystem("metric")}
-                    className={`px-2.5 py-1 font-bold rounded-lg transition-all ${
-                      unitSystem === "metric" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500"
-                    }`}
-                  >
-                    Metric (cm/kg)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setUnitSystem("imperial")}
-                    className={`px-2.5 py-1 font-bold rounded-lg transition-all ${
-                      unitSystem === "imperial" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500"
-                    }`}
-                  >
-                    Imperial (ft/lbs)
-                  </button>
+        {tab === "vitals" && (
+          <>
+            <section className="settings-panel">
+              <div className="settings-section-top">
+                <h2>Measurements</h2>
+                <div className="settings-units" role="group" aria-label="Measurement units">
+                  <button type="button" aria-pressed={isMetric} onClick={() => setUnitSystem("metric")}>Metric</button>
+                  <button type="button" aria-pressed={!isMetric} onClick={() => setUnitSystem("imperial")}>Imperial</button>
                 </div>
               </div>
-
-              {/* Demographics row */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <Label className="text-xs font-bold text-slate-600 uppercase tracking-wider">Age</Label>
-                  <div className="relative">
-                    <Input
-                      type="number"
-                      min="1"
-                      max="120"
-                      value={age}
-                      onChange={(e) => setAge(e.target.value)}
-                      placeholder="28"
-                      className="h-10 rounded-xl border-slate-200 text-xs sm:text-sm bg-slate-50/50 pr-10 focus-visible:ring-[#00a8ff]"
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">yrs</span>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <Label className="text-xs font-bold text-slate-600 uppercase tracking-wider">Gender</Label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50/50 px-2.5 text-slate-800 focus:ring-[#00a8ff]"
-                  >
-                    <option value="">Select Gender</option>
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Non-binary">Non-binary</option>
-                    <option value="Other">Other</option>
+              <div className="settings-demographics">
+                <label>
+                  Age (years)
+                  <input type="number" min="1" max="120" value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" />
+                </label>
+                <label>
+                  Gender
+                  <select value={gender} onChange={(e) => setGender(e.target.value)}>
+                    <option value="">Select</option>
+                    {["Female", "Male", "Non-binary", "Other"].map((option) => <option key={option}>{option}</option>)}
                   </select>
-                </div>
-
-                <div className="space-y-1">
-                  <Label className="text-xs font-bold text-slate-600 uppercase tracking-wider">Blood Group</Label>
-                  <select
-                    value={bloodType}
-                    onChange={(e) => setBloodType(e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50/50 px-2.5 text-slate-800 focus:ring-[#00a8ff]"
-                  >
-                    <option value="">Select Blood Group</option>
-                    <option value="A+">A+</option>
-                    <option value="A-">A-</option>
-                    <option value="B+">B+</option>
-                    <option value="B-">B-</option>
-                    <option value="AB+">AB+</option>
-                    <option value="AB-">AB-</option>
-                    <option value="O+">O+</option>
-                    <option value="O-">O-</option>
+                </label>
+                <label>
+                  Blood group
+                  <select value={bloodType} onChange={(e) => setBloodType(e.target.value)}>
+                    <option value="">Select</option>
+                    {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((option) => <option key={option}>{option}</option>)}
                   </select>
-                </div>
+                </label>
               </div>
-
-              {/* Height & Weight Inputs */}
-              <div className="grid grid-cols-2 gap-3.5 pt-1">
-                <div className="rounded-2xl border border-slate-100 bg-[#f8fafc] p-3.5 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold uppercase text-slate-600">
-                    <span className="flex items-center gap-1.5">
-                      <Ruler className="h-4 w-4 text-[#0099ff]" /> Height
-                    </span>
-                    <span className="text-slate-400">{unitSystem === "metric" ? "Centimeters" : "Feet & Inches"}</span>
-                  </div>
-
-                  {unitSystem === "metric" ? (
-                    <div className="relative">
-                      <Input
-                        type="number"
-                        step="0.1"
-                        value={heightCm}
-                        onChange={(e) => handleHeightCmChange(e.target.value)}
-                        placeholder="175"
-                        className="h-10 rounded-xl border-slate-200 text-xs sm:text-sm bg-white pr-10 focus-visible:ring-[#00a8ff]"
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">cm</span>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input
-                        type="number"
-                        value={heightFt}
-                        onChange={(e) => handleHeightImperialChange(e.target.value, heightIn)}
-                        placeholder="5 ft"
-                        className="h-10 rounded-xl border-slate-200 text-xs sm:text-sm bg-white focus-visible:ring-[#00a8ff]"
-                      />
-                      <Input
-                        type="number"
-                        value={heightIn}
-                        onChange={(e) => handleHeightImperialChange(heightFt, e.target.value)}
-                        placeholder="9 in"
-                        className="h-10 rounded-xl border-slate-200 text-xs sm:text-sm bg-white focus-visible:ring-[#00a8ff]"
-                      />
-                    </div>
-                  )}
+              {isMetric ? (
+                <div className="account-pair">
+                  <label>
+                    Height (cm)
+                    <input type="number" step="any" min="0" value={heightCm} onChange={(e) => handleHeightCmChange(e.target.value)} placeholder="Centimeters" />
+                  </label>
+                  <label>
+                    Weight (kg)
+                    <input type="number" step="any" min="0" value={weightKg} onChange={(e) => handleWeightKgChange(e.target.value)} placeholder="Kilograms" />
+                  </label>
                 </div>
-
-                <div className="rounded-2xl border border-slate-100 bg-[#f8fafc] p-3.5 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold uppercase text-slate-600">
-                    <span className="flex items-center gap-1.5">
-                      <Scale className="h-4 w-4 text-[#00a8ff]" /> Weight
-                    </span>
-                    <span className="text-slate-400">{unitSystem === "metric" ? "Kilograms" : "Pounds"}</span>
-                  </div>
-
-                  {unitSystem === "metric" ? (
-                    <div className="relative">
-                      <Input
-                        type="number"
-                        step="0.1"
-                        value={weightKg}
-                        onChange={(e) => handleWeightKgChange(e.target.value)}
-                        placeholder="70"
-                        className="h-10 rounded-xl border-slate-200 text-xs sm:text-sm bg-white pr-10 focus-visible:ring-[#00a8ff]"
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">kg</span>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <Input
-                        type="number"
-                        step="0.1"
-                        value={weightLbs}
-                        onChange={(e) => handleWeightLbsChange(e.target.value)}
-                        placeholder="154"
-                        className="h-10 rounded-xl border-slate-200 text-xs sm:text-sm bg-white pr-10 focus-visible:ring-[#00a8ff]"
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">lbs</span>
-                    </div>
-                  )}
+              ) : (
+                <div className="settings-demographics">
+                  <label>
+                    Height (ft)
+                    <input type="number" min="0" value={heightFt} onChange={(e) => handleHeightImperialChange(e.target.value, heightIn)} placeholder="Feet" />
+                  </label>
+                  <label>
+                    Height (in)
+                    <input type="number" step="any" min="0" value={heightIn} onChange={(e) => handleHeightImperialChange(heightFt, e.target.value)} placeholder="Inches" />
+                  </label>
+                  <label>
+                    Weight (lb)
+                    <input type="number" step="any" min="0" value={weightLbs} onChange={(e) => handleWeightLbsChange(e.target.value)} placeholder="Pounds" />
+                  </label>
                 </div>
+              )}
+            </section>
+
+            <aside className="settings-panel">
+              <h2>Body mass index</h2>
+              <div className="settings-bmi" aria-live="polite">
+                <strong>{liveBmi ?? "—"} <span>kg/m²</span></strong>
+                {liveBmi != null && <span>{bmiCategory.label}</span>}
               </div>
-            </div>
-
-            {/* Right Column: Dynamic BMI Calculation & Targets */}
-            <div className="lg:col-span-5 flex flex-col gap-3">
-              <div className="rounded-[26px] bg-white border border-slate-100 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3.5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <div className="flex items-center gap-2">
-                    <Activity className="h-4.5 w-4.5 text-[#0099ff]" />
-                    <h3 className="text-sm font-bold text-slate-900 font-['Manrope']">Body Mass Index (BMI)</h3>
-                  </div>
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${bmiCategory.badgeClass}`}>
-                    {bmiCategory.label}
-                  </span>
+              <div className="settings-meter" aria-hidden="true">
+                <div>
+                  {liveBmi != null && <i style={{ left: `${Math.min(100, Math.max(0, (liveBmi - 10) / 30 * 100))}%` }} />}
                 </div>
-
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#f8fafc] border border-slate-100">
-                  <div>
-                    <p className="text-[10px] uppercase font-bold text-slate-400">Current BMI Score</p>
-                    <p className="text-2xl sm:text-3xl font-bold font-mono text-slate-900">
-                      {liveBmi != null ? liveBmi : "—"}{" "}
-                      <span className="text-xs font-normal text-slate-400 font-sans">kg/m²</span>
-                    </p>
-                  </div>
-                  {healthyWeightRange && (
-                    <div className="text-right text-xs">
-                      <p className="text-[10px] uppercase font-bold text-slate-400">Healthy Weight Range</p>
-                      <p className="font-bold text-slate-800 text-xs sm:text-sm">
-                        {unitSystem === "metric" ? healthyWeightRange.metric : healthyWeightRange.imperial}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* BMI Gauge Visual Bar */}
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
-                    <span>Underweight (&lt;18.5)</span>
-                    <span>Normal (18.5–24.9)</span>
-                    <span>Overweight (25–29.9)</span>
-                    <span>Obese (≥30)</span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden flex">
-                    <div className="h-full bg-amber-400" style={{ width: "25%" }} />
-                    <div className="h-full bg-sky-500" style={{ width: "30%" }} />
-                    <div className="h-full bg-orange-400" style={{ width: "25%" }} />
-                    <div className="h-full bg-rose-500" style={{ width: "20%" }} />
-                  </div>
-                </div>
+                <span style={{ left: "28.333%" }}>18.5</span><span style={{ left: "50%" }}>25</span><span style={{ left: "66.667%" }}>30</span>
               </div>
-            </div>
-          </div>
+              {healthyWeightRange ? (
+                <div>
+                  <p className="account-hint">Weight range for BMI 18.5–24.9</p>
+                  <strong>{healthyWeightRange[unitSystem]}</strong>
+                </div>
+              ) : (
+                <p className="account-hint">Enter your height and weight to calculate your BMI.</p>
+              )}
+            </aside>
+          </>
         )}
 
-        {/* TAB 3: DIET & HEALTH PREFERENCES */}
-        {activeTab === "diet" && profile.role === "patient" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* Left Column: Primary Diet Style & Allergies */}
-            <div className="lg:col-span-7 rounded-[26px] bg-white border border-slate-100 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <Utensils className="h-4.5 w-4.5 text-[#0099ff]" />
-                <div>
-                  <h2 className="text-base font-bold text-slate-900 font-['Manrope']">Dietary Structure & Allergies</h2>
-                  <p className="text-xs text-slate-500">Used by AI meal planning to construct safe nutrition protocols.</p>
-                </div>
+        {tab === "diet" && (
+          <>
+            <section className="settings-panel">
+              <div>
+                <h2>Dietary structure & allergies</h2>
+                <p className="account-hint">Choose a diet style and any ingredients to avoid when planning meals.</p>
               </div>
-
-              {/* 1. Primary Diet Style */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                    <Leaf className="h-3.5 w-3.5 text-[#0099ff]" /> Primary Diet Style
-                  </Label>
-                  <span className="text-[10px] text-slate-400 font-medium">Select 1 option</span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {DIET_TYPES.map((dt) => {
-                    const isSelected = dietaryPreference === dt.id;
-                    return (
-                      <button
-                        key={dt.id}
-                        type="button"
-                        onClick={() => setDietaryPreference(dt.id)}
-                        className={`h-10 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
-                          isSelected
-                            ? "bg-gradient-to-r from-[#0099ff] to-[#3b82f6] hover:from-[#0088e6] hover:to-[#2563eb] text-white font-bold shadow-[0_3px_10px_rgba(0,153,255,0.25)] hover:shadow-[0_4px_14px_rgba(0,153,255,0.35)]"
-                            : "border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 shadow-xs"
-                        }`}
-                      >
-                        <span className="truncate">{dt.label}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 2. Food Allergies & Intolerances */}
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Food Allergies & Intolerances
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {FOOD_ALLERGIES.map((fa) => {
-                    const isSelected = foodAllergies.includes(fa.id);
-                    return (
-                      <button
-                        key={fa.id}
-                        type="button"
-                        onClick={() => toggleAllergy(fa.id)}
-                        className={`h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
-                          isSelected
-                            ? "border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 font-bold shadow-none"
-                            : "border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 shadow-xs"
-                        }`}
-                      >
-                        {isSelected && <XCircle className="h-3.5 w-3.5 text-rose-500 shrink-0" />}
-                        <span>{fa.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: GI & Metabolic Considerations & Notes */}
-            <div className="lg:col-span-5 flex flex-col gap-3">
-              <div className="rounded-[26px] bg-white border border-slate-100 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3.5">
-                <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <Apple className="h-4.5 w-4.5 text-[#0099ff]" />
-                  <h3 className="text-sm font-bold text-slate-900 font-['Manrope']">GI & Clinical Considerations</h3>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Clinical Dietary Focus
-                  </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {DIETARY_CONDITIONS.map((dc) => {
-                      const isSelected = dietaryConditions.includes(dc.id);
-                      return (
-                        <button
-                          key={dc.id}
-                          type="button"
-                          onClick={() => toggleCondition(dc.id)}
-                          className={`h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
-                            isSelected
-                              ? "bg-gradient-to-r from-[#0099ff] to-[#3b82f6] hover:from-[#0088e6] hover:to-[#2563eb] text-white font-bold shadow-[0_3px_10px_rgba(0,153,255,0.25)] hover:shadow-[0_4px_14px_rgba(0,153,255,0.35)]"
-                              : "border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 shadow-xs"
-                          }`}
-                        >
-                          {isSelected && <Check className="h-3.5 w-3.5 text-white shrink-0" />}
-                          <span>{dc.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Additional Dietary & Prep Notes
-                  </Label>
-                  <Input
-                    value={dietaryNotes}
-                    onChange={(e) => setDietaryNotes(e.target.value)}
-                    placeholder="e.g. Prefer dinner before 8 PM, high protein..."
-                    className="h-10 rounded-xl border-slate-200 text-xs bg-slate-50/50 focus-visible:ring-[#00a8ff]"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+              <Choices title="Primary diet style" items={DIET_TYPES} selected={[dietaryPreference]} onSelect={setDietaryPreference} single />
+              <Choices title="Food allergies & intolerances" items={FOOD_ALLERGIES} selected={foodAllergies} onSelect={toggleAllergy} />
+            </section>
+            <section className="settings-panel">
+              <h2>Health preferences</h2>
+              <Choices title="Dietary considerations" items={DIETARY_CONDITIONS} selected={dietaryConditions} onSelect={toggleCondition} />
+              <label>
+                Additional notes
+                <textarea
+                  rows={4}
+                  value={dietaryNotes}
+                  onChange={(e) => setDietaryNotes(e.target.value)}
+                  placeholder="Ingredients, meal times or preparation preferences"
+                />
+              </label>
+            </section>
+          </>
         )}
       </div>
-    </div>
+      <div className="settings-save">
+        <button type="submit" className="account-action" disabled={saving}>
+          {saving ? <Loader2 className="animate-spin" size={17} /> : <Save size={17} />}
+          {saving ? "Saving…" : "Save changes"}
+        </button>
+      </div>
+    </form>
   );
 }

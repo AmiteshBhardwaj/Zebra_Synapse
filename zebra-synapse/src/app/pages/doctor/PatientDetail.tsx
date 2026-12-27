@@ -1,3 +1,4 @@
+import { ClinicalEmpty, PatientAvatar } from "./ClinicalUI";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
@@ -17,6 +18,7 @@ import {
 } from "../../components/ui/dialog";
 import {
   ArrowLeft,
+  MessageSquare,
   Heart,
   Activity,
   TrendingUp,
@@ -127,9 +129,7 @@ import {
 } from "../../../lib/labInsights";
 import { toast } from "sonner";
 import {
-  portalDialogClass,
   portalInputClass,
-  portalPanelClass,
   portalPrimaryButtonClass,
   portalSecondaryButtonClass,
 } from "../../components/patient/PortalTheme";
@@ -190,7 +190,7 @@ function joinAvailableValues(values: Array<string | null | undefined>, fallback:
 }
 
 function formatNullableMetric(value: number | null | undefined, suffix = ""): string {
-  if (value == null) return "-";
+  if (value == null) return "—";
   return `${value}${suffix}`;
 }
 
@@ -386,6 +386,18 @@ export default function PatientDetail() {
     setReportModalOpen(true);
   };
 
+  const reportValues = (uploadId?: string) => {
+    const panel = labPanels.find(row => row.upload_id === uploadId);
+    return [
+      ["Fasting glucose", formatNullableMetric(panel?.fasting_glucose, " mg/dL")],
+      ["HbA1c", formatNullableMetric(panel?.hemoglobin_a1c, " %")],
+      ["Total cholesterol", formatNullableMetric(panel?.total_cholesterol, " mg/dL")],
+      ["LDL cholesterol", formatNullableMetric(panel?.ldl, " mg/dL")],
+      ["HDL cholesterol", formatNullableMetric(panel?.hdl, " mg/dL")],
+      ["Triglycerides", formatNullableMetric(panel?.triglycerides, " mg/dL")],
+    ];
+  };
+
   const handleDownloadMedicalReport = async (lab: PatientLabUploadRow | null) => {
     if (!lab) return;
     const sb = getSupabase();
@@ -421,16 +433,13 @@ export default function PatientDetail() {
       `Patient ID:       ${patientId}`,
       `Document Name:    ${filename}`,
       `Upload Date:      ${lab.created_at ? new Date(lab.created_at).toLocaleString() : "Recent"}`,
-      `Pipeline Status:  ${lab.analysis_status || "Processed & Extracted"}`,
+      `Pipeline Status:  ${lab.analysis_status || "Unknown"}`,
       `----------------------------------------------------`,
       `EXTRACTED BIOMARKER PANEL SUMMARY:`,
       `----------------------------------------------------`,
-      ` - Fasting Glucose:     ${vitalsSummary.glucose != null ? `${vitalsSummary.glucose} mg/dL` : "—"}`,
-      ` - Hemoglobin A1c:      5.6 %`,
-      ` - Total Cholesterol:   198 mg/dL`,
-      ` - LDL Cholesterol:     115 mg/dL`,
-      ` - HDL Cholesterol:     54 mg/dL`,
-      ` - Triglycerides:       140 mg/dL`,
+      ...reportValues(lab.id).map(([label,value]) => ` - ${label}: ${value}`),
+      `----------------------------------------------------`,
+      `OTHER CHART INFORMATION`,
       ` - Heart Rate:          ${vitalsSummary.heartRate != null ? `${vitalsSummary.heartRate} bpm` : "—"}`,
       ` - Blood Pressure:      ${vitalsSummary.bloodPressure || "—"}`,
       ` - Height:              ${vitalsSummary.height ? `${vitalsSummary.height} cm` : "—"}`,
@@ -439,12 +448,12 @@ export default function PatientDetail() {
       `----------------------------------------------------`,
       `DIETARY & CLINICAL NOTES:`,
       `----------------------------------------------------`,
-      `Dietary Preference:     ${vitalsSummary.dietaryPreference || "Omnivore"}`,
+      `Dietary Preference:     ${vitalsSummary.dietaryPreference || "Not recorded"}`,
       `Food Allergies:         ${vitalsSummary.foodAllergies?.length ? vitalsSummary.foodAllergies.join(", ") : "None reported"}`,
       `GI Conditions:          ${vitalsSummary.dietaryConditions?.length ? vitalsSummary.dietaryConditions.join(", ") : "None reported"}`,
       `Clinical Notes:         ${vitalsSummary.dietaryNotes || "None"}`,
       `====================================================`,
-      `Verified by Attending Physician • Zebra Synapse Portal`,
+      `Chart summary • Zebra Synapse`,
     ].join("\n");
 
     const blob = new Blob([docContent], { type: "text/plain;charset=utf-8" });
@@ -463,6 +472,11 @@ export default function PatientDetail() {
   };
 
   const load = useCallback(async () => {
+    if (user?.id === "demo-doctor-id") {
+      setLoadError("Sign in with your clinician account to open a linked patient chart.");
+      setLoading(false);
+      return;
+    }
     if (!patientId) {
       setLoadError("Missing patient id.");
       setLoading(false);
@@ -840,9 +854,9 @@ export default function PatientDetail() {
   );
 
   const vitalsSummary = {
-    heartRate: rel?.heart_rate ?? 72,
-    bloodPressure: rawBp ?? "120/80",
-    glucose: rel?.glucose ?? 95,
+    heartRate: rel?.heart_rate ?? null,
+    bloodPressure: rawBp,
+    glucose: rel?.glucose ?? null,
     height: patientHeight,
     weight: patientWeight,
     age: patientAge,
@@ -1065,10 +1079,10 @@ Patient ${patient.name} presented for clinical review.
 - Adherence & Treatment Response: 
 
 OBJECTIVE:
-- Blood Pressure: ${vitalsSummary.bloodPressure || "120/80 mmHg"}
-- Heart Rate: ${vitalsSummary.heartRate != null ? `${vitalsSummary.heartRate} bpm` : "72 bpm"}
-- Glucose: ${vitalsSummary.glucose != null ? `${vitalsSummary.glucose} mg/dL` : "95 mg/dL"}
-- BMI: ${vitalsSummary.bmi != null ? `${vitalsSummary.bmi} kg/m²` : "24.5 kg/m²"} (${vitalsSummary.bmiCategory?.label || "Normal"})
+- Blood Pressure: ${vitalsSummary.bloodPressure || "—"}
+- Heart Rate: ${vitalsSummary.heartRate != null ? `${vitalsSummary.heartRate} bpm` : "—"}
+- Glucose: ${vitalsSummary.glucose != null ? `${vitalsSummary.glucose} mg/dL` : "—"}
+- BMI: ${vitalsSummary.bmi != null ? `${vitalsSummary.bmi} kg/m²` : "—"} (${vitalsSummary.bmiCategory?.label || "Normal"})
 - Height / Weight: ${formatHeight(vitalsSummary.height)} / ${formatWeight(vitalsSummary.weight)}
 - Primary Condition: ${patient.condition}
 
@@ -1090,11 +1104,11 @@ PLAN & RECOMMENDATIONS:
   const insertVitalsSnapshot = () => {
     const snapshot = `=== VITALS & BIOMARKER SNAPSHOT ===
 Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-- Blood Pressure: ${vitalsSummary.bloodPressure || "120/80 mmHg"}
+- Blood Pressure: ${vitalsSummary.bloodPressure || "—"}
 - Heart Rate: ${vitalsSummary.heartRate != null ? `${vitalsSummary.heartRate} bpm` : "—"}
 - Fasting Glucose: ${vitalsSummary.glucose != null ? `${vitalsSummary.glucose} mg/dL` : "—"}
 - BMI: ${vitalsSummary.bmi != null ? `${vitalsSummary.bmi} kg/m²` : "—"} (${vitalsSummary.bmiCategory?.label || "Normal"})
-- Diet: ${patientDietaryPreference ? patientDietaryPreference.charAt(0).toUpperCase() + patientDietaryPreference.slice(1) : "Omnivore"}
+- Diet: ${patientDietaryPreference ? patientDietaryPreference.charAt(0).toUpperCase() + patientDietaryPreference.slice(1) : "Not recorded"}
 - Known Allergies: ${patientFoodAllergies?.length ? patientFoodAllergies.join(", ") : "None reported"}`;
 
     setNotes((prev) => (prev ? `${prev}\n\n${snapshot}` : snapshot));
@@ -1321,7 +1335,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
       `- Body Mass Index (BMI): ${vitalsSummary.bmi != null ? `${vitalsSummary.bmi} kg/m² (${vitalsSummary.bmiCategory.label})` : "—"}`,
       "",
       "Dietary preferences & conditions",
-      `- Diet type: ${patientDietaryPreference ? patientDietaryPreference.charAt(0).toUpperCase() + patientDietaryPreference.slice(1) : "Omnivore"}`,
+      `- Diet type: ${patientDietaryPreference ? patientDietaryPreference.charAt(0).toUpperCase() + patientDietaryPreference.slice(1) : "Not recorded"}`,
       `- Food allergies: ${patientFoodAllergies?.length ? patientFoodAllergies.join(", ") : "None reported"}`,
       `- Digestive & health conditions: ${patientDietaryConditions?.length ? patientDietaryConditions.map((c) => c.toUpperCase()).join(", ") : "None reported"}`,
       ...(patientDietaryNotes ? [`- Notes: ${patientDietaryNotes}`] : []),
@@ -1362,49 +1376,35 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
   const completedPrescriptionsList = prescriptions.filter(
     (r) => r.status === "completed",
   );
-  const detailPageClass =
-    "min-h-full bg-[#f6f8f5] px-3 py-3 sm:px-4 sm:py-3.5 lg:px-6 lg:py-4 text-slate-900 max-w-[1600px] mx-auto font-sans [&_[data-slot=card]]:rounded-[20px] [&_[data-slot=card]]:border [&_[data-slot=card]]:border-slate-100 [&_[data-slot=card]]:bg-white [&_[data-slot=card]]:text-slate-900 [&_[data-slot=card]]:shadow-xs [&_[data-slot=card-title]]:text-slate-900 [&_[data-slot=card-title]]:text-base [&_[data-slot=card-description]]:text-slate-500 [&_[data-slot=card-description]]:text-xs [&_[data-slot=tabs-list]]:h-auto [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:rounded-xl [&_[data-slot=tabs-list]]:border [&_[data-slot=tabs-list]]:border-slate-200 [&_[data-slot=tabs-list]]:bg-white [&_[data-slot=tabs-list]]:p-1 [&_[data-slot=tabs-trigger]]:rounded-lg [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger]]:py-1.5 [&_[data-slot=tabs-trigger]]:text-xs [&_[data-slot=tabs-trigger]]:sm:text-sm [&_[data-slot=tabs-trigger]]:text-slate-600 [&_[data-slot=tabs-trigger][data-state=active]]:border-transparent [&_[data-slot=tabs-trigger][data-state=active]]:bg-lime-500 [&_[data-slot=tabs-trigger][data-state=active]]:text-slate-950 [&_[data-slot=tabs-trigger][data-state=active]]:font-bold [&_[data-slot=tabs-trigger][data-state=active]]:shadow-xs [&_label]:text-slate-700 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:border-slate-200 [&_textarea]:bg-white [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_textarea]:focus-visible:border-lime-500 [&_textarea]:focus-visible:ring-lime-500/30";
-
   if (loading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center p-8 text-sm text-slate-500">
-        Loading patient...
+      <div className="clinic-page" role="status">
+        <div className="clinic-panel p-7 motion-safe:animate-pulse">
+          <p>Loading patient…</p>
+          <div className="mt-5 h-4 w-2/3 bg-slate-100 rounded-full" />
+          <div className="mt-3 h-4 w-1/2 bg-slate-100 rounded-full" />
+        </div>
       </div>
     );
   }
-
-  if (loadError) {
+  if (loadError || !rel) {
     return (
-      <div className="space-y-4 p-8 text-slate-800">
-        <Button variant="outline" className={portalSecondaryButtonClass} onClick={() => navigate("/doctor")}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Patients
-        </Button>
-        <p className="text-sm text-rose-600" role="alert">
-          {loadError}
-        </p>
+      <div className="clinic-page">
+        <section className="clinic-panel">
+          <ClinicalEmpty icon={FileText} title="Chart unavailable">
+            <p role="alert">{loadError || "We couldn’t find a patient with this ID in your directory."}</p>
+            <button className="clinic-button" onClick={() => navigate("/doctor/patients")}>
+              <ArrowLeft size={16} />Back to patients
+            </button>
+          </ClinicalEmpty>
+        </section>
       </div>
     );
   }
-
-  if (!rel) {
-    return (
-      <div className="space-y-4 p-8 text-slate-800">
-        <Button variant="outline" className={portalSecondaryButtonClass} onClick={() => navigate("/doctor")}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Patients
-        </Button>
-        <p className="text-sm text-slate-500">
-          Patient not found or you do not have access to this record.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <>
       <Dialog open={actionDialogOpen} onOpenChange={setActionDialogOpen}>
-      <DialogContent className={portalDialogClass}>
+      <DialogContent className="clinic-dialog sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-slate-900">
             {activeActionKind ? quickActionConfig(activeActionKind).label : "Quick Action"}
@@ -1470,7 +1470,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
     </Dialog>
 
     <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
-      <DialogContent className={portalDialogClass}>
+      <DialogContent className="clinic-dialog sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-slate-900">Reject & Replace AI Response</DialogTitle>
           <DialogDescription className="text-slate-500">
@@ -1523,14 +1523,14 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
 
     {/* Medical Report In-App Document Viewer Dialog */}
     <Dialog open={reportModalOpen} onOpenChange={setReportModalOpen}>
-      <DialogContent className="max-w-2xl bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-5">
+      <DialogContent className="clinic-dialog sm:max-w-2xl">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl bg-[#0099ff]/10 text-[#0088ee] border border-[#0099ff]/20">
+            <div className="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl bg-[#2856eb]/10 text-[#1944d4] border border-[#2856eb]/20">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold text-slate-900 font-['Manrope']">
+              <DialogTitle className="text-xl font-bold text-slate-900 ">
                 {selectedReportModal?.original_filename || "Patient Medical Report"}
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-500 mt-0.5">
@@ -1552,8 +1552,8 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
             </div>
             <div className="flex justify-between text-slate-600">
               <span>Pipeline Status:</span>
-              <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 uppercase text-[10px]">
-                {selectedReportModal?.analysis_status || "Processed & Extracted"}
+              <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 uppercase text-xs">
+                {selectedReportModal?.analysis_status || "Unknown"}
               </span>
             </div>
           </div>
@@ -1561,34 +1561,16 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
           {/* Structured Biomarkers extracted from report */}
           <div className="space-y-2">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-[#0088ee]" />
+              <FlaskConical className="w-3.5 h-3.5 text-[#1944d4]" />
               Extracted Biomarker Panel Summary
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">Fasting Glucose</span>
-                <span className="font-bold text-slate-900">{vitalsSummary.glucose} mg/dL</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">HbA1c</span>
-                <span className="font-bold text-slate-900">5.6 %</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">Total Cholesterol</span>
-                <span className="font-bold text-slate-900">198 mg/dL</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">LDL Cholesterol</span>
-                <span className="font-bold text-slate-900">115 mg/dL</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">HDL Cholesterol</span>
-                <span className="font-bold text-slate-900">54 mg/dL</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">Triglycerides</span>
-                <span className="font-bold text-slate-900">140 mg/dL</span>
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+              {reportValues(selectedReportModal?.id).map(([label, value]) => (
+                <div key={label} className="p-3 rounded-xl bg-[#f5f8fe]">
+                  <span className="text-slate-600 block text-xs">{label}</span>
+                  <strong>{value}</strong>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -1604,7 +1586,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
           </Button>
           <Button
             type="button"
-            className="bg-[#0099ff] hover:bg-[#0088ee] text-white font-semibold text-xs gap-1.5 shadow-md shadow-[#0099ff]/20 cursor-pointer"
+            className="bg-[#2856eb] hover:bg-[#1944d4] text-white font-semibold text-xs gap-1.5 shadow-md shadow-[#2856eb]/20 cursor-pointer"
             onClick={() => {
               void handleDownloadMedicalReport(selectedReportModal);
             }}
@@ -1616,27 +1598,38 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
       </DialogContent>
     </Dialog>
 
-    <div className={detailPageClass}>
-      <Tabs value={activeMainTab} onValueChange={setActiveMainTab} className="space-y-3">
-        {/* Top Header Bar with Back Button & Tabs at the top */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
-          <button
-            onClick={() => navigate("/doctor")}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer py-1.5 px-2.5 -ml-1 rounded-xl hover:bg-slate-200/60 shrink-0 w-fit"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Patients</span>
-          </button>
-
-          <TabsList className="w-full sm:w-auto overflow-x-auto justify-start sm:justify-end">
+    <div className="clinic-page patient-chart">
+      <button className="clinic-link mb-4" onClick={() => navigate("/doctor/patients")}>
+        <ArrowLeft size={16} />Back to Patients
+      </button>
+      <header className="chart-identity">
+        <div className="flex items-center gap-4 min-w-0">
+          {patient.avatarUrl ? <img src={patient.avatarUrl} alt="" className="size-16 rounded-full object-cover" /> : <PatientAvatar name={patient.name} />}
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1>{patient.name}</h1>
+              <span className="clinic-status" data-status={patient.status}>{patient.status}</span>
+            </div>
+            <p>{patientIdentityLine}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {patient.phone && <a className="clinic-button" href={`tel:${patient.phone}`} title={`Call ${patient.phone}`}><Phone size={17} /></a>}
+          {patient.email && <a className="clinic-button" href={`mailto:${patient.email}`} title={`Email ${patient.email}`}><Mail size={17} /></a>}
+          <button className="clinic-button" onClick={() => navigate("/doctor/teleconsult")}><Video size={17} />Teleconsult</button>
+          <button className="clinic-action" onClick={() => navigate(`/doctor/messages?patientId=${patientId}`)}><MessageSquare size={17} />Message</button>
+        </div>
+      </header>
+      <Tabs value={activeMainTab} onValueChange={setActiveMainTab} className="gap-5">
+        <TabsList aria-label="Patient chart">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="labs">Lab Results</TabsTrigger>
             <TabsTrigger value="queries" className="relative">
               <span className="flex items-center gap-1.5">
-                <Bot className="w-3.5 h-3.5 text-cyan-400" />
+                <Bot className="w-3.5 h-3.5 text-blue-600" />
                 AI Chat Reviews
                 {queries.filter((q) => q.status === "pending_review").length > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px]">
+                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold text-xs">
                     {queries.filter((q) => q.status === "pending_review").length}
                   </span>
                 )}
@@ -1648,174 +1641,31 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                 <FileText className="w-3.5 h-3.5 text-emerald-600" />
                 Clinical Notes
                 {allDoctorNotes.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">
+                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 font-bold text-xs">
                     {allDoctorNotes.length}
                   </span>
                 )}
               </span>
             </TabsTrigger>
             <TabsTrigger value="actions">Actions</TabsTrigger>
-          </TabsList>
-        </div>
-
-        <TabsContent value="overview" className="space-y-3.5">
-          {/* Compact Patient Profile Card */}
-          <div className="rounded-[20px] border border-slate-100 bg-white p-3.5 sm:p-4 shadow-xs">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3.5">
-                {patient.avatarUrl ? (
-                  <img
-                    src={patient.avatarUrl}
-                    alt={patient.name}
-                    className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl object-cover border-2 border-[#0099ff]/30 shadow-xs shrink-0"
-                  />
-                ) : (
-                  <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl border-2 border-[#0099ff]/20 bg-gradient-to-br from-[#0099ff]/10 to-[#0077ff]/20 text-[#0088ee] font-bold text-lg sm:text-xl shrink-0 font-['Manrope'] shadow-xs">
-                    <span>{initials(patient.name)}</span>
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <h1 className="break-words text-xl sm:text-2xl font-bold text-slate-900 font-['Manrope']">{patient.name}</h1>
-                    <Badge className={`w-fit font-bold text-[10px] px-2 py-0.5 ${
-                      patient.status === "normal" ? "border border-lime-200 bg-lime-50 text-lime-800" :
-                      patient.status === "elevated" ? "border border-amber-200 bg-amber-50 text-amber-800" :
-                      "border border-rose-200 bg-rose-50 text-rose-800"
-                    }`}>
-                      {patient.status.toUpperCase()}
-                    </Badge>
-                  </div>
-
-                  <p className="mt-0.5 text-xs text-slate-600 font-medium flex items-center gap-2 flex-wrap">
-                    <span>{patientIdentityLine}</span>
-                    <span className="text-slate-300">•</span>
-                    <span className="text-slate-500 font-normal">Condition: <strong className="text-slate-900">{patient.condition}</strong></span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Quick Contact & Action Buttons */}
-              <div className="flex items-center gap-2 flex-wrap text-xs shrink-0">
-                {patient.phone && (
-                  <a
-                    href={`tel:${patient.phone}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0099ff]/10 text-[#0088ee] border border-[#0099ff]/20 font-semibold hover:bg-[#0099ff] hover:text-white transition-all cursor-pointer text-xs"
-                    title={`Call ${patient.phone}`}
-                  >
-                    <Phone className="w-3 h-3" />
-                    <span>{patient.phone}</span>
-                  </a>
-                )}
-
-                {patient.email && (
-                  <a
-                    href={`mailto:${patient.email}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 font-semibold hover:bg-slate-200 transition-all cursor-pointer text-xs"
-                    title={`Email ${patient.email}`}
-                  >
-                    <Mail className="w-3 h-3" />
-                    <span className="max-w-[120px] truncate">{patient.email}</span>
-                  </a>
-                )}
-
-                <button
-                  onClick={() => navigate("/doctor/teleconsult")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-600 hover:text-white transition-all cursor-pointer text-xs shadow-xs"
-                >
-                  <Video className="w-3.5 h-3.5" />
-                  <span>Start Teleconsult</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Compact 6-Card Metric Ribbon */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xs">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <Ruler className="w-3.5 h-3.5 text-purple-600" />
-                <p className="text-[11px] text-slate-400 font-medium">Height</p>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-base font-bold text-slate-900 truncate" title={formatHeight(vitalsSummary.height)}>
-                  {vitalsSummary.height ? `${vitalsSummary.height} cm` : "—"}
-                </p>
-                {vitalsSummary.height && (
-                  <span className="text-[10px] text-slate-400 font-medium truncate">
-                    {formatHeight(vitalsSummary.height).split("(")[1]?.replace(")", "") || ""}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xs">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <Scale className="w-3.5 h-3.5 text-emerald-600" />
-                <p className="text-[11px] text-slate-400 font-medium">Weight</p>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-base font-bold text-slate-900 truncate" title={formatWeight(vitalsSummary.weight)}>
-                  {vitalsSummary.weight ? `${vitalsSummary.weight} kg` : "—"}
-                </p>
-                {vitalsSummary.weight && (
-                  <span className="text-[10px] text-slate-400 font-medium truncate">
-                    {formatWeight(vitalsSummary.weight).split("(")[1]?.replace(")", "") || ""}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xs">
-              <div className="flex items-center justify-between gap-1 mb-0.5">
-                <div className="flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-lime-600" />
-                  <p className="text-[11px] text-slate-400 font-medium">BMI</p>
-                </div>
-                {vitalsSummary.bmi != null && (
-                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${vitalsSummary.bmiCategory.badgeClass}`}>
-                    {vitalsSummary.bmiCategory.label}
-                  </span>
-                )}
-              </div>
-              <p className="text-base font-bold text-slate-900">
-                {vitalsSummary.bmi != null ? vitalsSummary.bmi : "—"}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xs">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <Clock className="w-3.5 h-3.5 text-blue-600" />
-                <p className="text-[11px] text-slate-400 font-medium">Age</p>
-              </div>
-              <p className="text-base font-bold text-slate-900">
-                {vitalsSummary.age ? `${vitalsSummary.age} yrs` : "—"}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xs">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <User className="w-3.5 h-3.5 text-indigo-600" />
-                <p className="text-[11px] text-slate-400 font-medium">Gender</p>
-              </div>
-              <p className="text-base font-bold text-slate-900 capitalize">
-                {vitalsSummary.gender || "—"}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-xs">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <FlaskConical className="w-3.5 h-3.5 text-rose-600" />
-                <p className="text-[11px] text-slate-400 font-medium">Blood Type</p>
-              </div>
-              <p className="text-base font-bold text-slate-900">
-                {vitalsSummary.bloodType || "—"}
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-            <Card className={portalPanelClass}>
+        </TabsList>
+        <TabsContent value="overview" className="space-y-5">
+          <dl className="clinic-panel chart-metrics">
+            {[
+              ["Height", formatHeight(vitalsSummary.height)],
+              ["Weight", formatWeight(vitalsSummary.weight)],
+              ["BMI", vitalsSummary.bmi != null ? `${vitalsSummary.bmi} · ${patientBmiCategory.label}` : "—"],
+              ["Heart rate", formatNullableMetric(vitalsSummary.heartRate, " bpm")],
+              ["Blood pressure", vitalsSummary.bloodPressure || "—"],
+              ["Glucose", formatNullableMetric(vitalsSummary.glucose, " mg/dL")],
+            ].map(([label,value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <Card className="clinic-panel chart-overview">
               <CardHeader className="p-4 pb-2">
-                <CardTitle className="text-base">Patient Information</CardTitle>
+                <CardTitle className="text-base">Patient information</CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-2 space-y-2.5">
                 <div>
@@ -1835,23 +1685,6 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                   <p className="font-semibold text-slate-900">{patient.phone || "No phone on file"}</p>
                   <p className="text-sm text-slate-600">{patient.email || "No email on file"}</p>
                 </div>
-                <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100">
-                  <div>
-                    <p className="text-xs text-slate-500 font-medium">Height</p>
-                    <p className="text-sm font-semibold text-slate-900">{formatHeight(vitalsSummary.height)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500 font-medium">Weight</p>
-                    <p className="text-sm font-semibold text-slate-900">{formatWeight(vitalsSummary.weight)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500 font-medium">BMI</p>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {vitalsSummary.bmi != null ? `${vitalsSummary.bmi} (${vitalsSummary.bmiCategory.label})` : "—"}
-                    </p>
-                  </div>
-                </div>
-
                 {/* Dietary Profile & Food Restrictions in Overview */}
                 <div className="pt-3 border-t border-slate-100 space-y-2">
                   <div className="flex items-center justify-between">
@@ -1859,10 +1692,10 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       <Utensils className="w-3.5 h-3.5 text-emerald-600" />
                       Diet & Food Profile
                     </p>
-                    <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span className="text-[13px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                       {patientDietaryPreference
                         ? patientDietaryPreference.charAt(0).toUpperCase() + patientDietaryPreference.slice(1)
-                        : "Omnivore"}
+                        : "Not recorded"}
                     </span>
                   </div>
 
@@ -1871,7 +1704,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       patientFoodAllergies.map((allergy) => (
                         <span
                           key={allergy}
-                          className="inline-flex items-center gap-1 text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full"
+                          className="inline-flex items-center gap-1 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full"
                         >
                           <ShieldAlert className="w-2.5 h-2.5 text-amber-600" />
                           {allergy.charAt(0).toUpperCase() + allergy.slice(1).replace("_", " ")}
@@ -1883,7 +1716,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       patientDietaryConditions.map((cond) => (
                         <span
                           key={cond}
-                          className="inline-flex items-center gap-1 text-[10px] font-medium bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full"
+                          className="inline-flex items-center gap-1 text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full"
                         >
                           <Flame className="w-2.5 h-2.5 text-rose-600" />
                           {cond.toUpperCase()}
@@ -1900,7 +1733,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                   </div>
 
                   {patientDietaryNotes && (
-                    <p className="text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100 italic">
+                    <p className="text-[13px] text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100 italic">
                       <span className="font-semibold text-slate-900 not-italic mr-1">Notes:</span>
                       "{patientDietaryNotes}"
                     </p>
@@ -1909,7 +1742,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
               </CardContent>
             </Card>
 
-            <Card className={portalPanelClass}>
+            <Card className="clinic-panel">
               <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-base">Current Medications</CardTitle>
                 <CardDescription className="text-xs">Active prescriptions on file</CardDescription>
@@ -1926,7 +1759,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                     {activePrescriptionsList.map((rx) => (
                       <div key={rx.id} className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
                         <div className="flex items-center gap-2 mb-1">
-                          <Pill className="w-4 h-4 text-lime-600" />
+                          <Pill className="w-4 h-4 text-blue-600" />
                           <p className="font-semibold text-slate-900">{prescriptionHeading(rx.details)}</p>
                         </div>
                         <p className="text-sm text-slate-700 whitespace-pre-wrap">{rx.details}</p>
@@ -1947,7 +1780,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
         </TabsContent>
 
         <TabsContent value="labs">
-          <Card className={portalPanelClass}>
+          <Card className="clinic-panel">
             <CardHeader>
               <CardTitle>Patient lab files</CardTitle>
               <CardDescription>Reports the patient uploaded from their portal</CardDescription>
@@ -1956,10 +1789,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
               {labLoading ? (
                 <p className="text-sm text-slate-500">Loading...</p>
               ) : labUploads.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No lab files uploaded yet. Ask the patient to upload reports from Health Overview.
-                  Published biomarker panels appear separately once the patient portal pipeline approves them.
-                </p>
+                <p className="text-sm text-slate-500">This patient hasn’t uploaded any lab files yet.</p>
               ) : (
                 <div className="space-y-3">
                   {labUploads.map((lab) => {
@@ -1967,11 +1797,11 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                     return (
                       <div
                         key={lab.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 hover:border-[#0099ff]/30 transition-all"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 hover:border-[#2856eb]/30 transition-all"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-xs">
-                            <FileText className="w-5 h-5 text-[#0088ee]" />
+                            <FileText className="w-5 h-5 text-[#1944d4]" />
                           </div>
                           <div className="min-w-0">
                             <p className="font-semibold truncate text-slate-900">{lab.original_filename}</p>
@@ -1989,14 +1819,14 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+                        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
                           <Badge className="border border-slate-200 bg-slate-100 text-slate-700 text-xs">
                             {status.label}
                           </Badge>
 
                           <button
                             onClick={() => void handleOpenMedicalReport(lab)}
-                            className="px-4 py-2 rounded-xl bg-[#0099ff] hover:bg-[#0088ee] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-[#0099ff]/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                            className="px-4 py-2 rounded-xl bg-[#2856eb] hover:bg-[#1944d4] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-[#2856eb]/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Open Report</span>
@@ -2013,15 +1843,15 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
         </TabsContent>
 
         <TabsContent value="queries">
-          <Card className={portalPanelClass}>
+          <Card className="clinic-panel">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <CardTitle className="flex items-center gap-2 text-slate-900">
-                  <Bot className="h-5 w-5 text-cyan-600" />
+                  <Bot className="h-5 w-5 text-blue-600" />
                   Patient Lab Report Queries & AI Responses
                 </CardTitle>
                 <CardDescription>
-                  Review AI answers generated for this patient's lab inquiries. You can verify (tickmark) accurate responses or reject and replace them with your custom clinical guidance.
+                  Review each proposed answer before approving it or writing your own.
                 </CardDescription>
               </div>
               <div className="flex items-center gap-2">
@@ -2065,11 +1895,11 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       {/* Top Header info */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div className="flex items-center gap-2 text-xs text-slate-600">
-                          <FileText className="h-4 w-4 text-cyan-600" />
+                          <FileText className="h-4 w-4 text-blue-600" />
                           <span className="font-semibold text-slate-900">
                             {q.upload?.original_filename || "Lab Document"}
                           </span>
-                          <span className="text-slate-400">•</span>
+                          <span className="text-slate-500">•</span>
                           <span className="text-slate-500">
                             Asked {new Date(q.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
                           </span>
@@ -2078,20 +1908,20 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                         {/* Status Badge */}
                         <div>
                           {q.status === "pending_review" && (
-                            <Badge className="border border-amber-500/30 bg-amber-500/20 text-amber-300 gap-1">
+                            <Badge className="border border-amber-500/30 bg-amber-500/20 text-amber-800 gap-1">
                               <Clock className="h-3 w-3 animate-pulse text-amber-400" />
                               Pending Verification
                             </Badge>
                           )}
                           {q.status === "verified" && (
-                            <Badge className="border border-emerald-500/30 bg-emerald-500/20 text-emerald-300 gap-1">
+                            <Badge className="border border-emerald-500/30 bg-emerald-500/20 text-emerald-800 gap-1">
                               <CheckCircle2 className="h-3 w-3 text-emerald-400" />
                               Verified by Doctor
                             </Badge>
                           )}
                           {q.status === "rejected_and_replaced" && (
-                            <Badge className="border border-cyan-500/30 bg-cyan-500/20 text-cyan-200 gap-1">
-                              <Stethoscope className="h-3 w-3 text-cyan-400" />
+                            <Badge className="border border-cyan-500/30 bg-cyan-500/20 text-blue-800 gap-1">
+                              <Stethoscope className="h-3 w-3 text-blue-600" />
                               Replaced with Doctor Guidance
                             </Badge>
                           )}
@@ -2099,32 +1929,32 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       </div>
 
                       {/* Question */}
-                      <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
-                        <p className="font-mono uppercase tracking-wider text-cyan-300 text-[10px]">Patient Question</p>
-                        <p className="text-slate-100 font-medium text-sm">"{q.user_query}"</p>
+                      <div className="text-sm space-y-1">
+                        <p className="font-semibold text-blue-700 text-xs">Patient Question</p>
+                        <p className="text-slate-900 font-medium text-base">"{q.user_query}"</p>
                       </div>
 
                       {/* AI Generated or Doctor Replaced Response */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-mono uppercase tracking-wider text-slate-400 text-[10px]">
-                            {q.status === "rejected_and_replaced" ? "Your Verified Clinical Replacement:" : "AI Generated Proposal:"}
+                          <span className="font-semibold text-slate-500 text-xs">
+                            {q.status === "rejected_and_replaced" ? "Your response" : "Proposed answer"}
                           </span>
                         </div>
 
-                        <div className="bg-slate-950/80 border border-white/10 rounded-xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                        <div className="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
                           {q.status === "rejected_and_replaced" ? q.doctor_response : q.ai_response}
                         </div>
 
                         {q.doctor_notes && (
-                          <p className="text-xs text-slate-400 italic">
+                          <p className="text-xs text-slate-500 italic">
                             Internal note: {q.doctor_notes}
                           </p>
                         )}
                       </div>
 
                       {/* Doctor Action Controls */}
-                      <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-white/10">
+                      <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
                         {q.status === "pending_review" ? (
                           <>
                             <Button
@@ -2132,7 +1962,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                               variant="outline"
                               onClick={() => handleOpenRejectDialog(q)}
                               disabled={queryActionSaving}
-                              className={`${portalSecondaryButtonClass} text-xs text-rose-300 border-rose-500/30 hover:bg-rose-500/20 gap-1.5`}
+                              className={`${portalSecondaryButtonClass} text-xs text-rose-700 border-rose-500/30 hover:bg-rose-500/20 gap-1.5`}
                             >
                               <XCircle className="h-3.5 w-3.5" />
                               Reject & Replace
@@ -2142,7 +1972,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                               type="button"
                               onClick={() => void handleVerifyQuery(q.id)}
                               disabled={queryActionSaving}
-                              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all"
+                              className="clinic-action"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Verify Response
@@ -2150,7 +1980,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                           </>
                         ) : (
                           <div className="flex items-center gap-3">
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-500">
                               Reviewed {q.reviewed_at ? new Date(q.reviewed_at).toLocaleDateString() : ""}
                             </span>
                             <Button
@@ -2175,8 +2005,8 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
         </TabsContent>
 
         <TabsContent value="medications">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className={portalPanelClass}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <Card className="clinic-panel">
               <CardHeader>
                 <CardTitle>Upload Prescription</CardTitle>
                 <CardDescription>Add new prescription for this patient</CardDescription>
@@ -2206,7 +2036,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
               </CardContent>
             </Card>
 
-            <Card className={portalPanelClass}>
+            <Card className="clinic-panel">
               <CardHeader>
                 <CardTitle>Medication History</CardTitle>
                 <CardDescription>Current and past prescriptions</CardDescription>
@@ -2275,7 +2105,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                                   <p className="text-sm text-slate-600 whitespace-pre-wrap mt-1">
                                     {rx.details}
                                   </p>
-                                  <p className="text-xs text-slate-400 mt-2">
+                                  <p className="text-xs text-slate-500 mt-2">
                                     {rx.prescriber?.full_name?.trim() || "Doctor"} • prescribed{" "}
                                     {formatPrescriptionDate(rx.created_at)}
                                     {rx.completed_at
@@ -2302,7 +2132,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
             {/* Left Column: Simple Doctor Note Composer */}
             <div className="xl:col-span-5 space-y-4">
-              <Card className={portalPanelClass}>
+              <Card className="clinic-panel">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div>
@@ -2312,7 +2142,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       </CardTitle>
                       <CardDescription>Record notes or attach medical documents for this patient</CardDescription>
                     </div>
-                    <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px]">
+                    <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-800 text-[13px]">
                       Doctor Charting
                     </Badge>
                   </div>
@@ -2339,7 +2169,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                       <Label htmlFor="clinical_notes_text" className="text-xs font-medium text-slate-600">
                         Clinical Content & Observations
                       </Label>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-xs text-slate-500">
                         {notes.length} characters
                       </span>
                     </div>
@@ -2360,7 +2190,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                         <Paperclip className="w-3.5 h-3.5 text-slate-500" />
                         Attach Document (Optional)
                       </span>
-                      <span className="text-[10px] text-slate-400">PDF, DOCX, TXT, Images</span>
+                      <span className="text-xs text-slate-500">PDF, DOCX, TXT, Images</span>
                     </Label>
 
                     {!noteFile ? (
@@ -2368,7 +2198,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                         htmlFor="clinical_note_file_upload"
                         className="flex flex-col items-center justify-center p-3 border border-dashed border-slate-200 hover:border-emerald-500/60 rounded-xl bg-slate-50/50 hover:bg-emerald-50/30 transition-all cursor-pointer group"
                       >
-                        <FileUp className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-colors mb-0.5" />
+                        <FileUp className="w-5 h-5 text-slate-500 group-hover:text-emerald-600 transition-colors mb-0.5" />
                         <p className="text-xs font-medium text-slate-700 group-hover:text-emerald-700">
                           Click to attach file
                         </p>
@@ -2420,9 +2250,9 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
 
             {/* Right Column: Clinical & Teleconsult Notes Feed */}
             <div className="xl:col-span-7 space-y-4">
-              <Card className={portalPanelClass}>
+              <Card className="clinic-panel">
                 <CardHeader className="pb-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
                         <CardTitle className="text-base">Clinical & Teleconsult Notes</CardTitle>
@@ -2436,7 +2266,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                     </div>
 
                     {/* Filter Tabs */}
-                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs shrink-0">
+                    <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl text-sm">
                       <button
                         type="button"
                         onClick={() => setNoteCategoryFilter("all")}
@@ -2478,7 +2308,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                   {/* Search Bar */}
                   <div className="pt-2">
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                       <Input
                         type="text"
                         placeholder="Search doctor or teleconsult notes..."
@@ -2490,7 +2320,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                         <button
                           type="button"
                           onClick={() => setNotesSearchQuery("")}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 p-0.5"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -2504,7 +2334,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                     <p className="text-sm text-slate-500 py-6 text-center">Loading clinical notes...</p>
                   ) : filteredDoctorNotes.length === 0 ? (
                     <div className="text-center py-12 px-4 space-y-3">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mx-auto">
+                      <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 mx-auto">
                         <FileText className="w-6 h-6" />
                       </div>
                       <div>
@@ -2546,27 +2376,27 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                               <div className="flex items-center gap-2 flex-wrap min-w-0">
                                 <p className="font-bold text-slate-900 text-sm">{note.title}</p>
                                 {isTeleconsult ? (
-                                  <Badge className="border border-emerald-300 bg-emerald-100/90 text-emerald-900 font-semibold text-[10px] gap-1">
+                                  <Badge className="border border-emerald-300 bg-emerald-100/90 text-emerald-900 font-semibold text-xs gap-1">
                                     <Video className="w-3 h-3 text-emerald-700" />
                                     <span>Teleconsult Wrap-up</span>
                                   </Badge>
                                 ) : isSoap ? (
-                                  <Badge className="border border-indigo-200 bg-indigo-50 text-indigo-800 text-[10px]">
+                                  <Badge className="border border-indigo-200 bg-indigo-50 text-indigo-800 text-xs">
                                     SOAP Note
                                   </Badge>
                                 ) : attachment ? (
-                                  <Badge className="border border-blue-200 bg-blue-50 text-blue-800 text-[10px]">
+                                  <Badge className="border border-blue-200 bg-blue-50 text-blue-800 text-xs">
                                     Attached Document
                                   </Badge>
                                 ) : (
-                                  <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700 text-[10px]">
+                                  <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700 text-xs">
                                     Doctor Note
                                   </Badge>
                                 )}
                               </div>
 
                               <div className="flex items-center gap-2 text-xs text-slate-500 shrink-0">
-                                <Clock className="w-3 h-3 text-slate-400" />
+                                <Clock className="w-3 h-3 text-slate-500" />
                                 <span>{formatCareActionDateTime(note.created_at)}</span>
                               </div>
                             </div>
@@ -2580,7 +2410,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
 
                             {/* Attached Document Banner */}
                             {attachment && (
-                              <div className="flex items-center justify-between gap-3 p-3 bg-blue-50/60 border border-blue-200/80 rounded-xl">
+                              <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-blue-50/60 border border-blue-200/80 rounded-xl">
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-700 shrink-0">
                                     <FileText className="w-4 h-4" />
@@ -2589,7 +2419,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                                     <p className="text-xs font-semibold text-slate-900 truncate">
                                       {attachment.fileName}
                                     </p>
-                                    <p className="text-[10px] text-blue-700">
+                                    <p className="text-xs text-blue-700">
                                       {attachment.fileSize} • Clinical Attachment
                                     </p>
                                   </div>
@@ -2614,8 +2444,8 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
                             )}
 
                             {/* Note Action Toolbar */}
-                            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
-                              <span className="text-[11px] text-slate-400">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                              <span className="text-[13px] text-slate-500">
                                 Attending: <strong className="text-slate-600 font-medium">Physician Record</strong>
                               </span>
 
@@ -2662,27 +2492,27 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
         </TabsContent>
 
         <TabsContent value="actions" className="space-y-6">
-          <Card className={portalPanelClass}>
+          <Card className="clinic-panel">
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
-              <CardDescription>Persist requests and updates on this patient's chart</CardDescription>
+              <CardDescription>Plan follow-up care or download a chart summary.</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="chart-actions grid grid-cols-1 md:grid-cols-3 gap-3">
                 <Button type="button" variant="outline" className={portalSecondaryButtonClass} onClick={() => openQuickAction("follow_up")}>
-                  Schedule Follow-up
+                  <Calendar size={19} />Schedule follow-up
                 </Button>
                 <Button type="button" variant="outline" className={portalSecondaryButtonClass} onClick={() => openQuickAction("lab_request")}>
-                  Request Lab Tests
+                  <FlaskConical size={19} />Request lab tests
                 </Button>
                 <Button type="button" variant="outline" className={portalSecondaryButtonClass} onClick={() => void handleGenerateReport()}>
-                  Generate Report
+                  <Download size={19} />Generate report
                 </Button>
               </div>
             </CardContent>
           </Card>
 
-          <Card className={portalPanelClass}>
+          <Card className="clinic-panel">
             <CardHeader>
               <CardTitle>Care Activity</CardTitle>
               <CardDescription>Recent actions saved for this patient</CardDescription>
@@ -2699,9 +2529,7 @@ Date: ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric",
               ) : careActionsLoading ? (
                 <p className="text-sm text-slate-500">Loading care activity...</p>
               ) : activityFeed.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No care activity logged yet. Notes, quick actions, and prescriptions will appear here once saved.
-                </p>
+                <p className="text-sm text-slate-500">Your saved notes, requests and prescriptions will appear here.</p>
               ) : (
                 <div className="space-y-3">
                   {activityFeed.map((action) => (

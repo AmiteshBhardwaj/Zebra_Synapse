@@ -65,6 +65,18 @@ describe("Patient Portal Dashboard & Navigation Suite", () => {
       expect(screen.getByTitle("Logout")).toBeInTheDocument();
     });
 
+    it("keeps the active destination on an alias and after collapsing navigation", () => {
+      renderWithProviders(<PatientDashboard />, { initialEntries: ["/patient/records"] });
+      const records = screen.getByRole("link", { name: "Medical Records" });
+      expect(records).toHaveAttribute("aria-current", "page");
+      fireEvent.click(screen.getByTitle("Collapse sidebar"));
+      expect(screen.getByTitle("Expand sidebar")).toHaveAttribute("aria-expanded", "false");
+      expect(records).toHaveAttribute("aria-current", "page");
+      fireEvent.click(screen.getByTitle("Expand sidebar"));
+      fireEvent.click(screen.getByTitle("Messages"));
+      expect(screen.getByTitle("Messages")).toHaveAttribute("aria-current", "page");
+    });
+
     it("triggers signOut when clicking logout button", () => {
       const mockSignOut = vi.fn().mockResolvedValue(undefined);
       renderWithProviders(<PatientDashboard />, {

@@ -10,6 +10,14 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // Keep the auth client cacheable when the UI changes.
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: { supabase: ['@supabase/supabase-js'] },
+      },
+    },
+  },
   resolve: {
     alias: {
       // Alias @ to the src directory

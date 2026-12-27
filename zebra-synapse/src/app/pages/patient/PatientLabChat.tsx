@@ -82,7 +82,7 @@ interface PromptCategory {
   categoryName: string;
   categoryIcon: any;
   accent: string;
-  chips: Array<{ emoji: string; text: string; query: string }>;
+  chips: Array<{ text: string; query: string }>;
 }
 
 const CATEGORIZED_PROMPT_PILLS: PromptCategory[] = [
@@ -93,12 +93,10 @@ const CATEGORIZED_PROMPT_PILLS: PromptCategory[] = [
     accent: "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100/80",
     chips: [
       {
-        emoji: "🧠",
         text: "Why am I weak & tired?",
         query: "I feel weak and tired, what does my lab report say about why?",
       },
       {
-        emoji: "🩸",
         text: "Check Blood Sugar & HbA1c",
         query: "Are my fasting glucose and HbA1c in the safe normal range?",
       },
@@ -111,12 +109,10 @@ const CATEGORIZED_PROMPT_PILLS: PromptCategory[] = [
     accent: "bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100/80",
     chips: [
       {
-        emoji: "💊",
         text: "What medications am I taking?",
         query: "What active medications and prescriptions are on my file?",
       },
       {
-        emoji: "⏰",
         text: "When do I take my doses?",
         query: "When should I take my daily doses and are there specific instructions?",
       },
@@ -129,12 +125,10 @@ const CATEGORIZED_PROMPT_PILLS: PromptCategory[] = [
     accent: "bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100/80",
     chips: [
       {
-        emoji: "📅",
         text: "When is my next appointment?",
         query: "When is my next scheduled doctor appointment and who is the physician?",
       },
       {
-        emoji: "🏥",
         text: "How to book a specialist visit?",
         query: "How do I book a consultation with a specialist in the portal?",
       },
@@ -144,15 +138,13 @@ const CATEGORIZED_PROMPT_PILLS: PromptCategory[] = [
     id: "diet",
     categoryName: "Diet & Fitness",
     categoryIcon: UtensilsCrossed,
-    accent: "bg-lime-50 text-lime-800 border-lime-200 hover:bg-lime-100/80",
+    accent: "bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100/80",
     chips: [
       {
-        emoji: "🥗",
         text: "Today's meal & workout plan",
         query: "What is my personalized meal plan and exercise routine for today?",
       },
       {
-        emoji: "💧",
         text: "Water & macro targets",
         query: "What are my daily water, calorie, and protein intake targets?",
       },
@@ -160,161 +152,10 @@ const CATEGORIZED_PROMPT_PILLS: PromptCategory[] = [
   },
 ];
 
-/**
- * 3D-styled Cute Glowing Robot Mascot Component
- */
-function RobotMascot() {
+function LabOrb() {
   return (
-    <div className="relative flex flex-col items-center justify-center group select-none">
-      {/* Soft Ambient Cyan Glow Aura */}
-      <div className="absolute -inset-6 bg-cyan-500/20 rounded-full blur-2xl opacity-75 animate-pulse pointer-events-none" />
-
-      {/* 3D Robot Container with Hover & Floating animation */}
-      <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 transition-transform duration-500 hover:scale-105 hover:-translate-y-0.5">
-        <svg
-          viewBox="0 0 200 200"
-          className="w-full h-full drop-shadow-[0_15px_35px_rgba(6,182,212,0.4)]"
-        >
-          <defs>
-            {/* Robot Outer Case Gradient */}
-            <linearGradient id="robotBody" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#22d3ee" />
-              <stop offset="50%" stopColor="#0891b2" />
-              <stop offset="100%" stopColor="#0e7490" />
-            </linearGradient>
-            {/* Bezel Gradient */}
-            <linearGradient id="bezelGrad" x1="0%" y1="0%" x2="100%">
-              <stop offset="0%" stopColor="#083344" />
-              <stop offset="100%" stopColor="#021f2d" />
-            </linearGradient>
-            {/* Screen Gradient */}
-            <linearGradient id="screenGrad" x1="0%" y1="0%" x2="100%">
-              <stop offset="0%" stopColor="#082f49" />
-              <stop offset="100%" stopColor="#021422" />
-            </linearGradient>
-            {/* Screen Inner Glow */}
-            <radialGradient id="screenGlow" cx="50%" cy="50%" r="60%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#0369a1" stopOpacity="0.0" />
-            </radialGradient>
-            {/* Glow Filter */}
-            <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Antennas */}
-          <line x1="75" y1="52" x2="60" y2="28" stroke="#38bdf8" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="58" cy="25" r="7" fill="#67e8f9" filter="url(#neonGlow)" />
-
-          <line x1="125" y1="52" x2="140" y2="28" stroke="#38bdf8" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="142" cy="25" r="7" fill="#67e8f9" filter="url(#neonGlow)" />
-
-          {/* Top Handle */}
-          <path
-            d="M 82 48 Q 100 32 118 48"
-            fill="none"
-            stroke="#22d3ee"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-
-          {/* Outer TV Shell (Rounded Box) */}
-          <rect
-            x="36"
-            y="48"
-            width="128"
-            height="106"
-            rx="28"
-            fill="url(#robotBody)"
-            stroke="#67e8f9"
-            strokeWidth="3"
-          />
-
-          {/* Side Screws & Details */}
-          <circle cx="46" cy="62" r="3" fill="#a5f3fc" />
-          <circle cx="154" cy="62" r="3" fill="#a5f3fc" />
-          <circle cx="46" cy="140" r="3" fill="#a5f3fc" />
-          <circle cx="154" cy="140" r="3" fill="#a5f3fc" />
-
-          {/* Screen Inner Bezel */}
-          <rect
-            x="48"
-            y="58"
-            width="104"
-            height="86"
-            rx="18"
-            fill="url(#bezelGrad)"
-            stroke="#0e7490"
-            strokeWidth="2"
-          />
-
-          {/* Digital CRT Monitor Screen */}
-          <rect
-            x="52"
-            y="62"
-            width="96"
-            height="78"
-            rx="14"
-            fill="url(#screenGrad)"
-          />
-          <rect
-            x="52"
-            y="62"
-            width="96"
-            height="78"
-            rx="14"
-            fill="url(#screenGlow)"
-          />
-
-          {/* Screen Scanlines Overlay */}
-          <line x1="56" y1="74" x2="144" y2="74" stroke="#38bdf8" strokeWidth="0.5" strokeOpacity="0.2" />
-          <line x1="56" y1="88" x2="144" y2="88" stroke="#38bdf8" strokeWidth="0.5" strokeOpacity="0.2" />
-          <line x1="56" y1="102" x2="144" y2="102" stroke="#38bdf8" strokeWidth="0.5" strokeOpacity="0.2" />
-          <line x1="56" y1="116" x2="144" y2="116" stroke="#38bdf8" strokeWidth="0.5" strokeOpacity="0.2" />
-          <line x1="56" y1="130" x2="144" y2="130" stroke="#38bdf8" strokeWidth="0.5" strokeOpacity="0.2" />
-
-          {/* Expressive Glowing Eyes (Happy Arcs) */}
-          <path
-            d="M 68 88 Q 78 74 88 88"
-            fill="none"
-            stroke="#22d3ee"
-            strokeWidth="5.5"
-            strokeLinecap="round"
-            filter="url(#neonGlow)"
-          />
-          <path
-            d="M 112 88 Q 122 74 132 88"
-            fill="none"
-            stroke="#22d3ee"
-            strokeWidth="5.5"
-            strokeLinecap="round"
-            filter="url(#neonGlow)"
-          />
-
-          {/* Cute Rosy Cheek Accents */}
-          <circle cx="66" cy="104" r="5" fill="#f43f5e" fillOpacity="0.75" filter="url(#neonGlow)" />
-          <circle cx="134" cy="104" r="5" fill="#f43f5e" fillOpacity="0.75" filter="url(#neonGlow)" />
-
-          {/* Cute Smiling Mouth */}
-          <path
-            d="M 88 108 Q 100 124 112 108"
-            fill="none"
-            stroke="#38bdf8"
-            strokeWidth="4"
-            strokeLinecap="round"
-            filter="url(#neonGlow)"
-          />
-
-          {/* Little Bottom Stand Feet */}
-          <rect x="68" y="154" width="18" height="14" rx="6" fill="#0891b2" stroke="#67e8f9" strokeWidth="2" />
-          <rect x="114" y="154" width="18" height="14" rx="6" fill="#0891b2" stroke="#67e8f9" strokeWidth="2" />
-        </svg>
-      </div>
+    <div className="pt-lab-orb" aria-hidden>
+      {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ transform: `rotateY(${i * 18}deg)` }} />)}
     </div>
   );
 }
@@ -512,7 +353,7 @@ export default function PatientLabChat() {
     void loadChatHistory(reportId);
   };
 
-  // Select Target Lab Report Context from top dropdown (switches context for new chat)
+  // Select Lab report Context from top dropdown (switches context for new chat)
   const handleSelectReportContext = (reportId: string) => {
     setSelectedReportId(reportId);
     if (!loadedSessionId || messages.length === 0) {
@@ -703,7 +544,7 @@ export default function PatientLabChat() {
     sessionTitles[selectedReportId] || activeReport?.original_filename || "Select Lab Report";
 
   return (
-    <div className="flex h-full w-full bg-[#f6f8f5] text-slate-800 overflow-hidden font-sans selection:bg-lime-500/20 selection:text-lime-900 relative">
+    <div className="pt-chat flex h-full w-full overflow-hidden relative">
       {/* Retractable Chat Session Sidebar */}
       <ChatSessionSidebar
         isOpen={isSidebarOpen}
@@ -724,9 +565,9 @@ export default function PatientLabChat() {
       />
 
       {/* Main Conversation Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-[#f6f8f5]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-[#f5f8fe]">
         {/* Top Header */}
-        <header className="h-16 shrink-0 border-b border-slate-100 bg-white px-4 sm:px-6 lg:px-8 flex items-center justify-between z-20">
+        <header className="pt-chat-head">
           <div className="flex items-center gap-2.5 sm:gap-3 overflow-hidden">
             {/* Retract / Expand Sidebar Toggle Button & Brand Header */}
             <button
@@ -737,36 +578,36 @@ export default function PatientLabChat() {
                   ? "Collapse chat sessions (Ctrl+B)"
                   : "Open chat sessions (Ctrl+B)"
               }
-              className="flex items-center gap-2 px-2.5 py-1.5 -ml-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 transition-all group active:scale-95 cursor-pointer shadow-sm"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 transition-all group active:scale-95 cursor-pointer shadow-sm"
             >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-lime-500/15 group-hover:bg-lime-500/25 text-lime-700 transition-all">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 group-hover:bg-blue-500/25 text-blue-700 transition-all">
                 {isSidebarOpen ? (
-                  <PanelLeftClose className="h-4 w-4 text-lime-700 group-hover:scale-110 transition-transform" />
+                  <PanelLeftClose className="h-4 w-4 text-blue-700 group-hover:scale-110 transition-transform" />
                 ) : (
-                  <PanelLeft className="h-4 w-4 text-lime-700 group-hover:scale-110 transition-transform" />
+                  <PanelLeft className="h-4 w-4 text-blue-700 group-hover:scale-110 transition-transform" />
                 )}
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-1.5 select-none font-['Manrope']">
-                Zebra Chat
+              <span className="hidden xl:block text-sm font-semibold text-slate-900 whitespace-nowrap">
+                Chat history
               </span>
             </button>
 
             {/* Target Lab Document Picker Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-800 font-semibold transition-all group outline-none max-w-[170px] sm:max-w-[260px]">
-                <FileText className="h-3.5 w-3.5 text-lime-600 group-hover:scale-110 transition-transform shrink-0" />
+                <FileText className="h-3.5 w-3.5 text-blue-600 group-hover:scale-110 transition-transform shrink-0" />
                 <span className="truncate">{currentSessionDisplayName}</span>
-                <ChevronDown className="h-3 w-3 text-slate-400 shrink-0" />
+                <ChevronDown className="h-3 w-3 text-slate-500 shrink-0" />
               </DropdownMenuTrigger>
 
               <DropdownMenuContent className="w-80 bg-white border border-slate-100 text-slate-800 shadow-xl rounded-2xl p-2 z-50">
-                <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 py-1.5">
-                  Target Lab Report
+                <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2 py-1.5">
+                  Lab report
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-slate-100 my-1" />
 
                 {uploads.length === 0 ? (
-                  <div className="p-3 text-xs text-slate-400 text-center">
+                  <div className="p-3 text-xs text-slate-500 text-center">
                     No lab reports uploaded yet.
                   </div>
                 ) : (
@@ -778,14 +619,14 @@ export default function PatientLabChat() {
                         key={u.id}
                         onClick={() => handleSelectReportContext(u.id)}
                         className={`flex items-center justify-between px-2.5 py-2 rounded-xl text-xs cursor-pointer ${isSelected
-                            ? "bg-lime-50 text-lime-950 font-bold"
+                            ? "bg-blue-50 text-blue-950 font-bold"
                             : "hover:bg-slate-50 text-slate-700"
                           }`}
                       >
                         <span className="truncate max-w-[220px]">
                           {customTitle || u.original_filename}
                         </span>
-                        {isSelected && <Check className="h-4 w-4 text-lime-600 shrink-0" />}
+                        {isSelected && <Check className="h-4 w-4 text-blue-600 shrink-0" />}
                       </DropdownMenuItem>
                     );
                   })
@@ -793,8 +634,8 @@ export default function PatientLabChat() {
 
                 <DropdownMenuSeparator className="bg-slate-100 my-1" />
                 <DropdownMenuItem
-                  onClick={() => navigate("/patient/medical-records")}
-                  className="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs text-lime-700 hover:bg-lime-50 cursor-pointer font-bold"
+                  onClick={() => navigate("/patient#upload")}
+                  className="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs text-blue-700 hover:bg-blue-50 cursor-pointer font-bold"
                 >
                   <FilePlus2 className="h-4 w-4" />
                   <span>Upload New Lab Report</span>
@@ -803,8 +644,8 @@ export default function PatientLabChat() {
             </DropdownMenu>
 
             {activeMetrics.length > 0 && (
-              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-lime-800 bg-lime-50 border border-lime-200 shrink-0">
-                <Zap className="h-3 w-3 text-lime-600" />
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 shrink-0">
+                <Zap className="h-3 w-3 text-blue-600" />
                 {activeMetrics.length} Biomarkers
               </span>
             )}
@@ -834,60 +675,43 @@ export default function PatientLabChat() {
               <span className="hidden md:inline">Clear view</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-              <Stethoscope className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Doctor Verified</span>
-            </div>
           </div>
         </header>
 
         {/* Workspace Body */}
-        <div className="flex-1 overflow-y-auto flex flex-col justify-between relative px-3 sm:px-6 py-2 sm:py-3 [scrollbar-width:thin]">
-          {/* STATE A: Initial Empty Screen with Robot Mascot & Multi-Category Starter Chips */}
+        <div className="flex-1 min-h-0 flex flex-col justify-between relative px-3 sm:px-6 py-3 sm:py-5">
+          <div className="flex-1 min-h-0 flex flex-col overflow-y-auto">
           {!hasMessages && !loadingMessages && (
-            <div className="flex-1 flex flex-col items-center justify-center text-center max-w-4xl mx-auto w-full py-4 sm:py-6 animate-in fade-in zoom-in-95 duration-300 my-auto">
-              {/* Mascot */}
-              <div className="mb-2 sm:mb-3">
-                <RobotMascot />
-              </div>
-
-              {/* Bold Title */}
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-900 mb-1 font-['Manrope']">
-                Your smart AI health buddy
-                <span className="block text-lime-700 font-semibold mt-0.5">
-                  for all things digital, clinical & portal
-                </span>
-              </h1>
-
-              {/* Subtitle */}
-              <p className="text-xs sm:text-[13px] text-slate-500 mb-5 max-w-lg">
-                Ask about your lab reports, prescriptions, appointments, or wellness plan.
-              </p>
-
-              {/* Multi-Category Suggestion Chips Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 w-full text-left max-w-2xl">
+            <div className="pt-prompts">
+              <LabOrb />
+              <h1>Ask about your lab results</h1>
+              <p>Choose a report to explore your results, medications or care plan.</p>
+              {uploads.length === 0 && (
+                <button className="pt-primary" onClick={() => navigate("/patient#upload")}>
+                  <FilePlus2 size={17} /> Upload a lab report
+                </button>
+              )}
+              <div className="pt-suggestions">
                 {CATEGORIZED_PROMPT_PILLS.map((cat) => {
                   const CatIcon = cat.categoryIcon;
                   return (
                     <div
                       key={cat.id}
-                      className="p-2.5 sm:p-3 rounded-2xl bg-white/90 border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-2 hover:border-slate-300 transition-all"
+                      className="pt-question-group"
                     >
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase text-slate-500">
-                        <CatIcon className="h-3.5 w-3.5 text-lime-600 shrink-0" />
-                        <span>{cat.categoryName}</span>
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
+                      <h2><CatIcon size={17} />{cat.categoryName}</h2>
+                      <div>
                         {cat.chips.map((chip, idx) => (
                           <button
                             key={idx}
-                            onClick={() => void handleSendMessage(chip.query)}
+                            onClick={() => {
+                              if (!uploads.length) navigate("/patient#upload");
+                              else void handleSendMessage(chip.query);
+                            }}
                             disabled={sending}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50/80 hover:bg-lime-50/70 border border-slate-100 hover:border-lime-300 text-[11px] font-medium text-slate-800 transition-all text-left group hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
                           >
-                            <span className="text-sm shrink-0">{chip.emoji}</span>
-                            <span className="line-clamp-1 group-hover:text-lime-900">{chip.text}</span>
+                            {chip.text}
+                            <ArrowUpRight size={15} />
                           </button>
                         ))}
                       </div>
@@ -912,22 +736,22 @@ export default function PatientLabChat() {
                   <div key={item.id} className="space-y-3">
                     {/* User Message Bubble */}
                     <div className="flex justify-end items-start gap-3">
-                      <div className="max-w-[85%] sm:max-w-xl bg-lime-500 text-slate-950 rounded-2xl rounded-tr-none px-4 py-3 text-sm font-medium shadow-sm">
+                      <div className="max-w-[85%] sm:max-w-xl bg-primary text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm font-medium shadow-sm">
                         <p className="whitespace-pre-wrap leading-relaxed">{item.user_query}</p>
                       </div>
                     </div>
 
                     {/* AI Response Card */}
                     <div className="flex justify-start items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 shadow-sm mt-1">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 shadow-sm mt-1">
                         {item.status === "rejected_and_replaced" ? (
                           <Stethoscope className="h-5 w-5 text-emerald-600" />
                         ) : (
-                          <Bot className="h-5 w-5 text-lime-700" />
+                          <Bot className="h-5 w-5 text-blue-700" />
                         )}
                       </div>
 
-                      <div className="max-w-[92%] sm:max-w-2xl w-full space-y-2">
+                      <div className="min-w-0 sm:max-w-2xl w-full space-y-2">
                         {/* Status Pill Header */}
                         <div className="flex flex-wrap items-center gap-2">
                           {item.status === "pending_review" && (
@@ -949,13 +773,13 @@ export default function PatientLabChat() {
                           )}
 
                           {item.status === "rejected_and_replaced" && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
-                              <Stethoscope className="h-3.5 w-3.5 text-sky-600" />
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+                              <Stethoscope className="h-3.5 w-3.5 text-blue-600" />
                               Doctor's Clinical Guidance
                             </span>
                           )}
 
-                          <span className="text-[11px] text-slate-400 ml-auto">
+                          <span className="text-[11px] text-slate-500 ml-auto">
                             {new Date(item.created_at).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -976,7 +800,7 @@ export default function PatientLabChat() {
                                   :
                                 </span>
                                 {item.reviewed_at && (
-                                  <span className="text-[10px] text-slate-400 font-normal">
+                                  <span className="text-[11px] text-slate-500 font-normal">
                                     {new Date(item.reviewed_at).toLocaleDateString()}
                                   </span>
                                 )}
@@ -1011,7 +835,7 @@ export default function PatientLabChat() {
                           )}
 
                           {/* Actions (Copy) */}
-                          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 text-xs text-slate-400">
+                          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 text-xs text-slate-500">
                             <button
                               onClick={() => handleCopy(cleanText, item.id)}
                               className="flex items-center gap-1 hover:text-slate-800 transition-colors px-2 py-1 rounded-lg hover:bg-slate-50"
@@ -1039,13 +863,13 @@ export default function PatientLabChat() {
               {/* Sending Skeleton */}
               {sending && (
                 <div className="flex justify-start items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 animate-pulse">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 animate-pulse">
                     <Sparkles className="h-5 w-5" />
                   </div>
-                  <div className="max-w-xl w-full bg-white border border-lime-200 rounded-2xl p-4 text-sm text-slate-700 space-y-2 shadow-sm">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-lime-700">
+                  <div className="max-w-xl w-full bg-white border border-blue-200 rounded-2xl p-4 text-sm text-slate-700 space-y-2 shadow-sm">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-blue-700">
                       <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                      Analyzing relevant biomarkers for clinical precision...
+                      Reviewing your lab results…
                     </div>
                     <div className="h-2 bg-slate-100 rounded-full w-3/4 animate-pulse" />
                     <div className="h-2 bg-slate-100 rounded-full w-1/2 animate-pulse" />
@@ -1057,9 +881,10 @@ export default function PatientLabChat() {
             </div>
           )}
 
-          {/* Bottom Floating Input Bar */}
-          <div className="w-full max-w-3xl mx-auto pt-1 sm:pt-1.5 pb-0.5 shrink-0">
-            <div className="rounded-[20px] sm:rounded-[24px] bg-white border border-slate-200 hover:border-slate-300 focus-within:border-lime-500 focus-within:ring-2 focus-within:ring-lime-500/20 shadow-md p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 transition-all">
+          </div>
+          {/* Composer */}
+          <div className="pt-composer">
+            <div className="rounded-[20px] sm:rounded-[20px] bg-white border border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 shadow-md p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 transition-all">
               {/* Left 1: Document / Attachment Button */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -1073,10 +898,10 @@ export default function PatientLabChat() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-64 bg-white border border-slate-100 text-slate-800 shadow-xl rounded-2xl p-2 z-50">
                   <DropdownMenuItem
-                    onClick={() => navigate("/patient/medical-records")}
+                    onClick={() => navigate("/patient#upload")}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-800 hover:bg-slate-50 cursor-pointer font-medium"
                   >
-                    <FilePlus2 className="h-4 w-4 text-lime-600" />
+                    <FilePlus2 className="h-4 w-4 text-blue-600" />
                     <span>Upload New Lab Report</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -1114,17 +939,19 @@ export default function PatientLabChat() {
                     void handleSendMessage();
                   }
                 }}
-                placeholder="Type a thought or symptom... Synapse responds with clinical precision."
+                placeholder="Type a thought or symptom…"
+                aria-label="Ask a question"
                 disabled={sending || uploads.length === 0}
-                className="bg-transparent border-0 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0 text-xs sm:text-sm flex-1 px-2 py-1.5 resize-none max-h-32 min-h-[24px] leading-relaxed font-sans"
+                className="min-w-0 bg-transparent border-0 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0 text-xs sm:text-sm flex-1 px-2 py-1.5 resize-none max-h-32 min-h-[24px] leading-relaxed font-sans"
               />
 
               {/* Right Send Button */}
               <button
                 type="button"
+                aria-label="Send message"
                 onClick={() => void handleSendMessage()}
                 disabled={sending || !inputQuery.trim() || uploads.length === 0}
-                className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 hover:scale-105 cursor-pointer"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-primary hover:bg-blue-700 text-white shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 hover:scale-105 cursor-pointer"
               >
                 <Send className="h-4 w-4 stroke-[2.5]" />
               </button>
