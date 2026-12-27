@@ -57,14 +57,14 @@ SeedPassword123!
 
 ### Phase 1: Landing Page & 3D Visual Experience
 1. Open [`/`](https://zebrasynapse.vercel.app/) or `http://localhost:5173`.
-2. Observe the interactive **Three.js 3D DNA Double Helix** hero canvas with smooth mouse/touch interaction and scroll-driven unzipping transitions.
+2. Drag or tap the DNA helix. Try the pause control, then scroll down and choose each of the three steps in **How it works**.
 3. Click **"Patient Portal"** or **"Doctor Portal"** to navigate to the role-based auth experience.
 
 ---
 
 ### Phase 2: Patient Experience & Deterministic Insights
 1. Sign in as **`zebra-seed-patient-1@example.test`** (Password: `SeedPassword123!`).
-2. **Dashboard (`/patient`):** View aggregate health scores, recent biomarker badges (`normal`, `borderline`, `high`, `low`), active prescriptions, and care action timeline.
+2. On the [patient dashboard](./screenshots/redesign/patient.png), select **Heart** or **Kidneys** on the body map to inspect the corresponding lab results.
 3. **Medical Records (`/patient/medical-records`):**
    - Inspect uploaded lab reports (`cn2.pdf`) and structured biomarker tables (57+ tracked biomarkers).
    - Use the **Active Report Selector** dropdown to switch between historical lab panels.
@@ -79,7 +79,7 @@ SeedPassword123!
 
 ### Phase 3: Interactive AI Lab Report Chat & Clinician Verification
 1. Navigate to **AI Lab Chat (`/patient/lab-chat`)**.
-2. Notice the interactive 3D glowing robot mascot and collapsible chat session sidebar.
+2. Expand the chat history sidebar to choose a report or start a new conversation.
 3. Ask a symptom-grounded clinical question:
    - Example prompt: *"Why do I feel dizzy and weak?"*
    - Or click the **Microphone icon** for speech-to-text voice input.
@@ -93,14 +93,14 @@ SeedPassword123!
 
 ### Phase 4: Doctor Workspace & Verification Loop
 1. Sign out and sign in as **`zebra-seed-doctor-1@example.test`** (Password: `SeedPassword123!`).
-2. **Patient Roster (`/doctor`):** View linked patients with real-time risk indicators.
-3. Click on **Maya Thompson** to open her **Patient Detail Chart (`/doctor/patient/<id>`)**:
-   - Walk through the doctor tabs: Overview, Vitals, Labs, Medications, Insights, and Actions.
+2. On the [doctor dashboard](./screenshots/redesign/doctor.png), select **Roster** to see linked patients.
+3. Choose **Maya Thompson**, then select **Open patient chart**.
+   - Explore Overview, Lab Results, AI Chat Reviews, Medications, Clinical Notes and Actions.
    - Author a new electronic prescription.
    - Log a care action (e.g. Schedule Follow-up or Lab Request).
 4. **Doctor Verification of AI Chat Queries:**
    - In the patient chart, review Maya's recent query (*"Why do I feel dizzy and weak?"*).
-   - Click **"Verify"** to mark the explanation as medically verified, OR click **"Revise"** to provide customized clinical instructions and notes.
+   - In **AI Chat Reviews**, select **Verify Response** to approve the explanation or **Reject & Replace** to write a correction.
 5. Sign back in as the patient (`zebra-seed-patient-1@example.test`) and navigate to `/patient/lab-chat` to see the updated badge: **"Doctor Verified"** or **"Doctor Revised"**.
 
 ---
@@ -118,4 +118,4 @@ SeedPassword123!
 - **Strict Separation of Concerns:** Generative AI is restricted to OCR and grounded conversational explanation; clinical decision-making is strictly deterministic.
 - **Clinician-in-the-Loop:** AI conversational answers are governed by a real-time doctor verification and replacement workflow.
 - **Unified Clinical Data Model:** Patients and clinicians share a single, secure Supabase Postgres database with Row-Level Security and full mutation audit logging.
-- **Production-Ready UX:** Modern glassmorphic dark theme, 3D interactive graphics, voice input, responsive layouts, and zero placeholder text.
+- **Responsive interface** — Try the collapsible sidebar on desktop and the navigation drawer on a phone. Use the pause controls to explore the 3D views at your own pace.
