@@ -951,243 +951,74 @@ export default function VideoCall({ consultationId, role, onLeave }: VideoCallPr
     }
   };
 
+  const controls = [
+    { label: isMuted ? "Unmute microphone" : "Mute microphone", icon: isMuted ? MicOff : Mic, active: isMuted, onClick: toggleMute },
+    { label: isVideoOff ? "Turn camera on" : "Turn camera off", icon: isVideoOff ? VideoOff : Video, active: isVideoOff, onClick: toggleVideo },
+    { label: isScreenSharing ? "Stop sharing screen" : "Share screen", icon: isScreenSharing ? MonitorOff : MonitorUp, active: isScreenSharing, onClick: toggleScreenShare },
+    { label: isSpeakerMuted ? "Unmute speaker" : "Mute speaker", icon: isSpeakerMuted ? VolumeX : Volume2, active: isSpeakerMuted, onClick: toggleSpeaker },
+  ];
+  const connected = connectionStatus === "connected";
+
   return (
-    <div
-      ref={containerRef}
-      className={`w-full ${
-        isFullscreen ? "h-screen" : "h-[620px]"
-      } bg-[#060813] rounded-[28px] border border-cyan-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(56,189,248,0.18)] overflow-hidden relative group flex items-center justify-center backdrop-blur-2xl transition-all duration-300`}
-    >
-      {/* Remote Video Stream (Main viewport) */}
+    <div ref={containerRef} className={`relative flex w-full items-center justify-center overflow-hidden border border-[#d3e0fa] bg-[#e6efff] text-[#101c38] ${isFullscreen ? "h-dvh" : "h-[clamp(520px,72dvh,800px)] rounded-[20px]"}`}>
       {remoteStream ? (
-        <video
-          ref={remoteVideoRef}
-          autoPlay
-          playsInline
-          className="w-full h-full object-cover"
-        />
+        <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full bg-slate-900 object-contain" />
       ) : (
-        <div className="text-slate-100 flex flex-col items-center p-6 text-center z-10 max-w-lg">
-          <div className="relative mb-6">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-cyan-500/10 border border-cyan-500/30 shadow-[0_0_30px_rgba(56,189,248,0.25)]">
-              <Loader2 className="h-10 w-10 text-cyan-400 animate-spin" />
-            </div>
-            <div className="absolute inset-0 rounded-full border border-cyan-400/40 animate-ping pointer-events-none" />
+        <div className="flex max-w-md flex-col items-center px-5 pb-24 text-center" role="status">
+          <div className="relative mb-5 flex size-16 items-center justify-center rounded-full bg-white text-[#2856eb] shadow-sm">
+            <Video size={26} strokeWidth={1.7} />
+            <div className="absolute -inset-2 rounded-full border border-[#2856eb]/20 motion-safe:animate-pulse" />
           </div>
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-950/60 px-3.5 py-1 text-xs font-semibold text-cyan-300 mb-3 backdrop-blur-md">
-            <Radio className="h-3.5 w-3.5 text-cyan-400 animate-pulse" />
-            <span>Consultation Session Room #{consultationId}</span>
-          </div>
-
-          <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 font-['Manrope']">
-            {role === "DOCTOR" ? "Waiting for Patient to connect..." : "Connecting to Doctor's Room..."}
+          <h3 className="text-xl sm:text-2xl font-semibold tracking-tight">
+            {role === "DOCTOR" ? "Waiting for your patient" : "Connecting to your doctor"}
           </h3>
-
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-md">
-            {role === "DOCTOR"
-              ? "The consultation session is active and broadcasting. As soon as the patient opens their teleconsultation link, the live encrypted HD video feed will display automatically."
-              : "Connecting securely to your healthcare specialist via WebRTC peer-to-peer encryption. Your consultation video will begin shortly."}
+          <p className="mt-2 max-w-xs text-sm text-slate-600 leading-relaxed">
+            {connectingElapsedSec >= 8 ? "Check that your browser has permission to use your camera and microphone." : "Your video will appear here when you’re both connected."}
           </p>
-
-          {/* Realtime Tunnel & NAT Traversal Diagnostics */}
-          <div className="mt-4 flex flex-col items-center gap-2 w-full max-w-sm">
-            <div className="flex items-center justify-between w-full text-[11px] text-cyan-300/80 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-cyan-900/40">
-              <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-ping" />
-                {connectingElapsedSec < 4
-                  ? "Exchanging WebRTC handshake..."
-                  : connectingElapsedSec < 8
-                  ? "Traversing NAT / TURN relays..."
-                  : "Finalizing encrypted audio/video sync..."}
-              </span>
-              <span className="font-mono text-[10px] text-slate-400">
-                {formatDuration(connectingElapsedSec)}
-              </span>
-            </div>
-
-            {connectingElapsedSec >= 5 && (
-              <button
-                type="button"
-                onClick={handleForceReconnect}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold cursor-pointer transition-all active:scale-95 shadow-xs"
-              >
-                <RefreshCw className="h-3.5 w-3.5 animate-spin text-cyan-300" />
-                <span>Force Re-connect P2P Stream</span>
-              </button>
-            )}
-          </div>
-
-          <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-500 bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-slate-800">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <span>End-to-End Encrypted Peer-to-Peer Telehealth Stream</span>
-          </div>
-
-          {connectingElapsedSec >= 8 && (
-            <p className="mt-3 text-[11px] text-amber-300/80 max-w-xs leading-tight bg-amber-950/40 border border-amber-500/20 px-3 py-1.5 rounded-lg">
-              <Info className="h-3 w-3 inline mr-1 text-amber-400" />
-              Cross-device tip: If connecting between Windows and macOS/Safari, make sure camera/mic permissions are allowed and Apple iCloud Private Relay is turned off.
-            </p>
+          {connectingElapsedSec >= 5 && (
+            <button type="button" onClick={handleForceReconnect} className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-white text-[#2856eb] text-sm font-semibold cursor-pointer hover:bg-blue-50">
+              <RefreshCw size={15} />Reconnect
+            </button>
           )}
         </div>
       )}
-
-      {/* Safari / Brave Autoplay Restriction Overlay */}
       {autoplayBlocked && (
-        <div
-          onClick={handleUnblockAutoplay}
-          className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-md cursor-pointer p-4 text-center transition-all"
-        >
-          <div className="rounded-3xl border border-cyan-500/50 bg-slate-900/95 p-6 max-w-sm shadow-[0_0_35px_rgba(56,189,248,0.35)]">
-            <Volume2 className="h-12 w-12 text-cyan-400 mx-auto animate-bounce mb-3" />
-            <h4 className="text-base font-bold text-white mb-1.5 font-['Manrope']">
-              Click to Unblock Live Audio & Video
-            </h4>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Your desktop browser paused media autoplay. Click anywhere to activate live consultation audio and video.
-            </p>
-          </div>
-        </div>
+        <button type="button" onClick={handleUnblockAutoplay} className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/70 backdrop-blur-md text-white cursor-pointer p-4 text-center">
+          <Volume2 size={32} className="mb-3" />Tap to start audio and video
+        </button>
       )}
-
-      {/* Top Session Info Bar */}
-      <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-20 pointer-events-none">
-        <div className="flex items-center gap-2.5 bg-slate-950/80 backdrop-blur-xl border border-white/10 px-3.5 py-1.5 rounded-full pointer-events-auto shadow-md">
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              connectionStatus === "connected"
-                ? "bg-emerald-400 shadow-[0_0_10px_#34d399]"
-                : "bg-amber-400 animate-pulse"
-            }`}
-          />
-          <span className="text-xs font-bold text-slate-200">
-            {connectionStatus === "connected" ? "Live HD Stream" : "Connecting Room"}
-          </span>
-          <span className="text-slate-600">•</span>
-          <span className="text-[11px] font-mono text-cyan-300 flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {connectionStatus === "connected" ? formatDuration(callDurationSec) : "00:00"}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 pointer-events-auto">
-          {hardwareBadge && (
-            <div
-              className="flex items-center gap-1.5 bg-cyan-950/80 backdrop-blur-xl border border-cyan-500/30 text-cyan-200 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-md"
-              title="Hardware device adaptation status"
-            >
-              <Info className="h-3 w-3 text-cyan-400" />
-              <span>{hardwareBadge}</span>
-            </div>
-          )}
-          {usingSimulatedCamera && !hardwareBadge && (
-            <div
-              className="flex items-center gap-1.5 bg-indigo-950/80 backdrop-blur-xl border border-indigo-500/30 text-indigo-200 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-md"
-              title="Physical webcam is occupied by another browser tab on this machine. Using high-fidelity virtual stream."
-            >
-              <Sparkles className="h-3 w-3 text-indigo-400" />
-              <span>Virtual Camera Feed</span>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            className="p-2 rounded-xl bg-slate-950/80 backdrop-blur-xl border border-white/10 text-slate-300 hover:text-white transition-all cursor-pointer hover:bg-slate-900"
-            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-          >
-            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Picture-in-Picture Local Video (Bottom Right) */}
-      <div className="absolute bottom-20 right-5 w-52 h-36 bg-slate-950/90 rounded-2xl overflow-hidden border border-cyan-500/40 shadow-[0_12px_30px_rgba(0,0,0,0.85)] z-20 transition-all duration-300 hover:scale-105 group/pip">
-        <video
-          ref={localVideoRef}
-          autoPlay
-          playsInline
-          muted
-          className={`w-full h-full object-cover ${isVideoOff ? "hidden" : "block"}`}
-        />
-        {isVideoOff && (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-slate-500 gap-1">
-            <VideoOff size={28} />
-            <span className="text-[10px] font-semibold">Camera Off</span>
+      <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+        <div className="flex flex-col items-start gap-2">
+          <div className="flex items-center gap-2 bg-white/95 px-3 py-2 rounded-full shadow-sm text-xs font-medium">
+            <span className={`size-2 rounded-full ${connected ? "bg-emerald-500" : "bg-amber-500 motion-safe:animate-pulse"}`} />
+            <span className="capitalize">{connectionStatus}</span>
+            <span className="tabular-nums text-slate-600">{formatDuration(connected ? callDurationSec : connectingElapsedSec)}</span>
           </div>
-        )}
-        <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/70 backdrop-blur-md text-[10px] font-bold text-white border border-white/10">
-          You ({role === "DOCTOR" ? "Doctor" : "Patient"})
+          {(hardwareBadge || usingSimulatedCamera) && (
+            <span className="text-xs font-medium px-3 py-1.5 border border-blue-100 bg-white/95 rounded-xl">
+              {hardwareBadge || "Virtual camera"}
+            </span>
+          )}
         </div>
+        <button type="button" onClick={toggleFullscreen} title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+          className="p-2.5 rounded-xl bg-white/95 shadow-sm hover:bg-white cursor-pointer">
+          {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+        </button>
       </div>
-
-      {/* Controls Bar (Bottom Center) */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 bg-slate-950/90 backdrop-blur-2xl px-5 py-2.5 rounded-3xl border border-cyan-500/25 shadow-[0_12px_40px_rgba(0,0,0,0.85)] z-20 transition-all duration-300">
-        {/* Microphone Mute */}
-        <button
-          type="button"
-          onClick={toggleMute}
-          className={`p-3 rounded-2xl transition-all cursor-pointer ${
-            isMuted
-              ? "bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30"
-              : "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20"
-          }`}
-          title={isMuted ? "Unmute Microphone" : "Mute Microphone"}
-        >
-          {isMuted ? <MicOff size={18} /> : <Mic size={18} />}
-        </button>
-
-        {/* Video Camera Toggle */}
-        <button
-          type="button"
-          onClick={toggleVideo}
-          className={`p-3 rounded-2xl transition-all cursor-pointer ${
-            isVideoOff
-              ? "bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30"
-              : "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20"
-          }`}
-          title={isVideoOff ? "Turn Camera On" : "Turn Camera Off"}
-        >
-          {isVideoOff ? <VideoOff size={18} /> : <Video size={18} />}
-        </button>
-
-        {/* Screen Share */}
-        <button
-          type="button"
-          onClick={toggleScreenShare}
-          className={`p-3 rounded-2xl transition-all cursor-pointer ${
-            isScreenSharing
-              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30"
-              : "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20"
-          }`}
-          title={isScreenSharing ? "Stop Sharing Screen" : "Share Screen"}
-        >
-          {isScreenSharing ? <MonitorOff size={18} /> : <MonitorUp size={18} />}
-        </button>
-
-        {/* Speaker Volume */}
-        <button
-          type="button"
-          onClick={toggleSpeaker}
-          className={`p-3 rounded-2xl transition-all cursor-pointer ${
-            isSpeakerMuted
-              ? "bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-amber-500/30"
-              : "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20"
-          }`}
-          title={isSpeakerMuted ? "Unmute Speaker" : "Mute Speaker"}
-        >
-          {isSpeakerMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-        </button>
-
-        <div className="w-px h-7 bg-slate-800 mx-0.5" />
-
-        {/* Hangup / End Call */}
-        <button
-          type="button"
-          onClick={handleHangup}
-          className="p-3 bg-gradient-to-r from-rose-600 to-red-600 text-white rounded-2xl hover:from-rose-500 hover:to-red-500 transition-all cursor-pointer shadow-[0_0_20px_rgba(244,63,94,0.4)]"
-          title="End Teleconsultation"
-        >
+      <div className={`absolute bottom-[84px] right-3 aspect-video w-[32%] rounded-xl overflow-hidden bg-slate-800 border border-white/70 shadow-lg ${remoteStream ? "max-w-52" : "max-w-40"}`}>
+        <video ref={localVideoRef} autoPlay playsInline muted className={`w-full h-full object-cover ${isVideoOff ? "hidden" : "block"}`} />
+        {isVideoOff && <div className="grid h-full place-items-center text-white"><VideoOff size={19} /></div>}
+        <div className="absolute bottom-1 left-1 px-2 py-0.5 rounded-md bg-slate-950/60 text-[11px] font-medium text-white">You</div>
+      </div>
+      <div className="absolute bottom-3 flex items-center gap-1.5 sm:gap-3 bg-white/95 backdrop-blur-md p-2 rounded-2xl shadow-lg">
+        {controls.map(({ label, icon: Icon, active, onClick }) => (
+          <button key={label} type="button" title={label} aria-pressed={active} onClick={onClick}
+            className={`size-9 sm:size-11 rounded-xl grid place-items-center transition-colors cursor-pointer ${active ? "bg-[#2856eb] text-white" : "bg-slate-100 hover:bg-blue-100"}`}>
+            <Icon size={18} />
+          </button>
+        ))}
+        <button type="button" onClick={handleHangup} title="End teleconsultation"
+          className="size-9 sm:size-11 rounded-xl grid place-items-center bg-rose-600 text-white hover:bg-rose-700 cursor-pointer transition-colors">
           <PhoneOff size={18} />
         </button>
       </div>

@@ -202,7 +202,7 @@ export default function MedicalRecords() {
       {/* 1. EMPTY STATE UNTIL A MEDICAL REPORT IS SELECTED */}
       {selectedReportId === "none" || !availableReports.some((r) => r.id === selectedReportId) ? (
         <div className="flex min-h-[70vh] flex-col items-center justify-center text-center px-4 py-12">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[28px] bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 shadow-[0_20px_50px_rgba(6,182,212,0.2)]">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[20px] bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 shadow-[0_20px_50px_rgba(6,182,212,0.2)]">
             <FileText className="h-9 w-9 text-cyan-400" />
           </div>
 
@@ -210,7 +210,7 @@ export default function MedicalRecords() {
             {availableReports.length > 0 ? "Please choose a medical report" : "No medical reports uploaded yet"}
           </h1>
 
-          <p className="max-w-md text-sm text-slate-400 leading-relaxed mb-8">
+          <p className="max-w-md text-sm text-slate-500 leading-relaxed mb-8">
             {availableReports.length > 0
               ? "Select a medical report from your records below to view extraction details, low-confidence fields, and published biomarker panels."
               : "You do not have any uploaded medical records. Upload a lab report on the Home page to view extraction details and published biomarker panels."}
@@ -250,7 +250,7 @@ export default function MedicalRecords() {
                 <FileText className="h-4.5 w-4.5 text-cyan-400" />
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-slate-400">Active Medical Record</p>
+                <p className="text-[11px] uppercase tracking-widest text-slate-500">Active Medical Record</p>
                 <p className="text-xs font-semibold text-white">
                   {availableReports.find((r) => r.id === selectedReportId)?.name ?? "Selected Record"}
                 </p>
@@ -282,7 +282,7 @@ export default function MedicalRecords() {
             <Card className={portalPanelClass}>
               <CardHeader>
                 <CardTitle className="text-white">Published report summary</CardTitle>
-                <CardDescription className="text-[#A1A1AA]">
+                <CardDescription className="text-slate-600">
                   Latest live panel for {formatLabDate(activePanel.recorded_at)}
                 </CardDescription>
               </CardHeader>
@@ -295,11 +295,11 @@ export default function MedicalRecords() {
                 <div className="grid gap-3 md:grid-cols-3">
                   {latestMetrics.slice(0, 3).map((metric) => (
                     <div key={metric.key} className={`${portalInsetClass} p-4`}>
-                      <p className="text-xs text-[#A1A1AA]">{metric.label}</p>
+                      <p className="text-xs text-slate-600">{metric.label}</p>
                       <p className="mt-1 text-xl font-semibold text-white">
                         {metric.value} {metric.unit}
                       </p>
-                      <p className="mt-1 text-xs text-[#A1A1AA]">Range: {metric.range}</p>
+                      <p className="mt-1 text-xs text-slate-600">Range: {metric.range}</p>
                     </div>
                   ))}
                 </div>
@@ -335,7 +335,7 @@ export default function MedicalRecords() {
                         className={`rounded-2xl border px-4 py-3 text-left transition-all ${
                           isSelected
                             ? "border-amber-400 bg-amber-400/15 text-white"
-                            : "border-white/10 bg-white/5 text-[#A1A1AA] hover:bg-white/10"
+                            : "border-white/10 bg-white/5 text-slate-600 hover:bg-white/10"
                         }`}
                       >
                         <p className="text-xs font-semibold text-white">
@@ -353,7 +353,7 @@ export default function MedicalRecords() {
                   <div className="space-y-5 rounded-2xl border border-white/10 bg-[#09090b]/80 p-5 backdrop-blur-xl">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div>
-                        <label className="text-xs font-medium text-[#A1A1AA]">Recorded Date</label>
+                        <label className="text-xs font-medium text-slate-600">Recorded Date</label>
                         <Input
                           type="date"
                           value={reviewDate}
@@ -362,7 +362,7 @@ export default function MedicalRecords() {
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-medium text-[#A1A1AA]">Reviewer Notes</label>
+                        <label className="text-xs font-medium text-slate-600">Reviewer Notes</label>
                         <Textarea
                           value={reviewNotes}
                           onChange={(e) => setReviewNotes(e.target.value)}
@@ -398,7 +398,7 @@ export default function MedicalRecords() {
                                   {def?.label ?? key}
                                 </span>
                                 {isLowConf ? (
-                                  <Badge className="border-amber-500/30 bg-amber-500/20 text-[10px] text-amber-200">
+                                  <Badge className="border-amber-500/30 bg-amber-500/20 text-[11px] text-amber-200">
                                     Low Confidence ({Math.round(conf * 100)}%)
                                   </Badge>
                                 ) : null}
@@ -411,7 +411,7 @@ export default function MedicalRecords() {
                                 className="mt-2 border-white/10 bg-white/5 text-sm font-semibold text-white"
                               />
                               {sources[key]?.snippet || sources[key]?.originalValue ? (
-                                <p className="mt-1 text-[10px] text-[#A1A1AA]">
+                                <p className="mt-1 text-[11px] text-slate-600">
                                   Source text: &quot;{sources[key]?.snippet ?? sources[key]?.originalValue}&quot;
                                 </p>
                               ) : null}
@@ -438,14 +438,14 @@ export default function MedicalRecords() {
           <Card className={portalPanelClass}>
             <CardHeader>
               <CardTitle className="text-white">Uploaded Files Archive</CardTitle>
-              <CardDescription className="text-[#A1A1AA]">
+              <CardDescription className="text-slate-600">
                 All reports submitted to the extraction pipeline.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm text-[#D4D4D8]">
-                  <thead className="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  <thead className="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-slate-600">
                     <tr>
                       <th className="pb-3 px-2">Filename</th>
                       <th className="pb-3 px-2">Date Added</th>
@@ -459,7 +459,7 @@ export default function MedicalRecords() {
                       return (
                         <tr key={upload.id} className="hover:bg-white/5 transition-colors group">
                           <td className="py-3 px-2 font-medium text-white">{upload.original_filename}</td>
-                          <td className="py-3 px-2 text-[#A1A1AA]">{formatUploadedAt(upload.created_at)}</td>
+                          <td className="py-3 px-2 text-slate-600">{formatUploadedAt(upload.created_at)}</td>
                           <td className="py-3 px-2">
                             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${toneClass(meta.tone)}`}>
                               {meta.label}
@@ -488,7 +488,7 @@ export default function MedicalRecords() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteTargetId} onOpenChange={(open) => { if (!open) setDeleteTargetId(null); }}>
-        <AlertDialogContent className="border-rose-500/25 bg-[#0d131f] text-white shadow-2xl">
+        <AlertDialogContent className="pt-form border-rose-500/25 bg-[#0d131f] text-white shadow-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-white">
               Delete lab report?

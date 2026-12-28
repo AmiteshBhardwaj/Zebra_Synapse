@@ -88,7 +88,7 @@ flowchart TD
 
 ### 1. Presentation & Interaction Layer
 - **Framework:** React 18, TypeScript, Vite 6, TailwindCSS v4.
-- **Visuals & 3D:** Three.js / React Three Fiber interactive 3D DNA double helix canvas with GSAP scroll-triggered unzipping animation on landing.
+- **3D graphics** — `helix.ts` and `AnatomyMap.tsx` project 3D points onto 2D canvases. Both views pause when off screen. The landing tour uses CSS scroll timelines in supporting browsers.
 - **Charts:** Recharts for longitudinal biomarker tracking across patient encounters.
 - **Active Report State:** `useActiveReport` hook persists active report IDs in `sessionStorage` and unifies report context across all patient insight views.
 
@@ -106,7 +106,7 @@ flowchart TD
 6. **Publishing:** Validated extractions auto-publish into `lab_panels` for immediate clinical consumption.
 
 ### 4. Interactive AI Lab Report Chat & Clinician Verification Loop
-- **Conversational UI:** `PatientLabChat.tsx` with 3D glowing robot mascot, voice input (Web Speech API), and collapsible chat history sidebar (`ChatSessionSidebar.tsx`).
+- **Conversational UI** — `PatientLabChat.tsx` supports voice input through the Web Speech API and a collapsible history panel in `ChatSessionSidebar.tsx`.
 - **Context Synthesis:** Gathers active report biomarkers, reference ranges, abnormality flags, and raw PDF snippets.
 - **Hybrid Response Generation (`labReportChat.ts`):**
   - Uses Google Gemini 2.5 Flash API when configured with structured clinical prompting.

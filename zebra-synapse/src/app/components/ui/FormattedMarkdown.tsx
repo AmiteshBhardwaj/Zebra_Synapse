@@ -94,7 +94,7 @@ export function FormattedMarkdown({
       elements.push(
         <h3
           key={`h-${index}`}
-          className="text-sm sm:text-base font-bold text-slate-900 mt-3 mb-1.5 font-['Manrope'] border-b border-slate-100 pb-1"
+          className="text-sm sm:text-base font-bold text-slate-900 mt-3 mb-1.5 border-b border-slate-100 pb-1"
         >
           {parseInline(headerText)}
         </h3>

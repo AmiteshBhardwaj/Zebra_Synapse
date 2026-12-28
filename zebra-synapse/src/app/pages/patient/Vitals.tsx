@@ -178,7 +178,7 @@ export default function Vitals() {
   if (loading || vitalsLoading || panelsLoading) {
     return (
       <PatientPortalPage>
-        <p className="text-sm text-slate-400">Loading...</p>
+        <p className="text-sm text-slate-500">Loading...</p>
       </PatientPortalPage>
     );
   }
@@ -210,12 +210,12 @@ export default function Vitals() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white font-['Manrope']">Vitals & Body Metrics</h1>
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-950/40 px-2.5 py-0.5 text-[10px] font-bold text-cyan-300 uppercase tracking-wider">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">Vitals & Body Metrics</h1>
+              <span className="rounded-full border border-cyan-500/30 bg-cyan-950/40 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300 uppercase tracking-wider">
                 Real Profile
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
               Track height, weight, BMI, and clinical biomarkers synced across your medical profile.
             </p>
           </div>
@@ -249,13 +249,13 @@ export default function Vitals() {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1.5">
               <Ruler className="w-4 h-4 text-purple-400" />
-              <p className="text-xs text-slate-400 font-medium">Height</p>
+              <p className="text-xs text-slate-500 font-medium">Height</p>
             </div>
-            <p className="text-xl font-bold font-mono text-white truncate" title={formatHeight(patientHeight)}>
+            <p className="text-xl font-bold tabular-nums text-white truncate" title={formatHeight(patientHeight)}>
               {patientHeight ? `${patientHeight} cm` : "—"}
             </p>
             {patientHeight && (
-              <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">
+              <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                 {formatHeight(patientHeight).split("(")[1]?.replace(")", "") || ""}
               </p>
             )}
@@ -266,13 +266,13 @@ export default function Vitals() {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1.5">
               <Scale className="w-4 h-4 text-emerald-400" />
-              <p className="text-xs text-slate-400 font-medium">Weight</p>
+              <p className="text-xs text-slate-500 font-medium">Weight</p>
             </div>
-            <p className="text-xl font-bold font-mono text-white truncate" title={formatWeight(patientWeight)}>
+            <p className="text-xl font-bold tabular-nums text-white truncate" title={formatWeight(patientWeight)}>
               {patientWeight ? `${patientWeight} kg` : "—"}
             </p>
             {patientWeight && (
-              <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">
+              <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                 {formatWeight(patientWeight).split("(")[1]?.replace(")", "") || ""}
               </p>
             )}
@@ -284,15 +284,15 @@ export default function Vitals() {
             <div className="flex items-center justify-between gap-1 mb-1.5">
               <div className="flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-cyan-400" />
-                <p className="text-xs text-slate-400 font-medium">BMI</p>
+                <p className="text-xs text-slate-500 font-medium">BMI</p>
               </div>
               {patientBmi != null && (
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${patientBmiCategory.badgeClass}`}>
+                <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full border ${patientBmiCategory.badgeClass}`}>
                   {patientBmiCategory.label}
                 </span>
               )}
             </div>
-            <p className="text-xl font-bold font-mono text-white">
+            <p className="text-xl font-bold tabular-nums text-white">
               {patientBmi != null ? patientBmi : "—"}
             </p>
           </CardContent>
@@ -302,9 +302,9 @@ export default function Vitals() {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1.5">
               <Clock className="w-4 h-4 text-blue-400" />
-              <p className="text-xs text-slate-400 font-medium">Age</p>
+              <p className="text-xs text-slate-500 font-medium">Age</p>
             </div>
-            <p className="text-xl font-bold font-mono text-white">
+            <p className="text-xl font-bold tabular-nums text-white">
               {patientAge ? `${patientAge} yrs` : "—"}
             </p>
           </CardContent>
@@ -314,7 +314,7 @@ export default function Vitals() {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1.5">
               <User className="w-4 h-4 text-indigo-400" />
-              <p className="text-xs text-slate-400 font-medium">Gender</p>
+              <p className="text-xs text-slate-500 font-medium">Gender</p>
             </div>
             <p className="text-xl font-bold text-white capitalize">
               {patientGender || "—"}
@@ -326,9 +326,9 @@ export default function Vitals() {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1.5">
               <FlaskConical className="w-4 h-4 text-rose-400" />
-              <p className="text-xs text-slate-400 font-medium">Blood Type</p>
+              <p className="text-xs text-slate-500 font-medium">Blood Type</p>
             </div>
-            <p className="text-xl font-bold font-mono text-white">
+            <p className="text-xl font-bold tabular-nums text-white">
               {patientBloodType || "—"}
             </p>
           </CardContent>
@@ -343,12 +343,12 @@ export default function Vitals() {
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-cyan-400" />
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Fasting Glucose</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Fasting Glucose</p>
                 </div>
-                <p className="text-3xl font-extrabold text-white font-mono">
+                <p className="text-3xl font-bold text-white tabular-nums">
                   {summary.glucose != null ? `${summary.glucose}` : "—"}
                 </p>
-                <p className="mt-1 text-xs text-slate-400 font-medium">
+                <p className="mt-1 text-xs text-slate-500 font-medium">
                   {summary.glucose != null ? "mg/dL (From Verified Labs)" : "No lab reading on file"}
                 </p>
               </CardContent>
@@ -358,12 +358,12 @@ export default function Vitals() {
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-cyan-400" />
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Hemoglobin A1c</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Hemoglobin A1c</p>
                 </div>
-                <p className="text-3xl font-extrabold text-white font-mono">
+                <p className="text-3xl font-bold text-white tabular-nums">
                   {summary.a1c != null ? `${summary.a1c}` : "—"}
                 </p>
-                <p className="mt-1 text-xs text-slate-400 font-medium">
+                <p className="mt-1 text-xs text-slate-500 font-medium">
                   {summary.a1c != null ? "% (From Verified Labs)" : "Available after structured lab extraction"}
                 </p>
               </CardContent>
@@ -373,14 +373,14 @@ export default function Vitals() {
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-cyan-400" />
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     {summary.source === "lab" ? "Lab Status" : "Clinical Status"}
                   </p>
                 </div>
                 <Badge className={statusBadgeClass(summary.status)}>
                   {summary.statusLabel}
                 </Badge>
-                <p className="mt-3 text-xs text-slate-400 font-medium">Updated {summary.lastUpdated}</p>
+                <p className="mt-3 text-xs text-slate-500 font-medium">Updated {summary.lastUpdated}</p>
               </CardContent>
             </Card>
           </div>
@@ -388,10 +388,10 @@ export default function Vitals() {
           <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr] mt-6">
             <Card className={portalPanelClass}>
               <CardHeader>
-                <CardTitle className="text-base font-bold text-white font-['Manrope']">
+                <CardTitle className="text-base font-bold text-white">
                   {summary.source === "care" ? "Latest Linked Vitals" : "Latest Lab-Derived Metrics"}
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-400">
+                <CardDescription className="text-xs text-slate-500">
                   {summary.source === "care"
                     ? "Current readings available from your linked care record."
                     : "Structured markers from your latest uploaded lab panel."}
@@ -417,10 +417,10 @@ export default function Vitals() {
 
             <Card className={portalPanelClass}>
               <CardHeader>
-                <CardTitle className="text-base font-bold text-white font-['Manrope']">
+                <CardTitle className="text-base font-bold text-white">
                   {summary.source === "care" ? "Risk Flags" : "Lab Interpretation"}
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-400">
+                <CardDescription className="text-xs text-slate-500">
                   {summary.source === "care"
                     ? "Highlights associated with your latest linked vitals."
                     : "Context around the latest structured lab snapshot."}
@@ -449,7 +449,7 @@ export default function Vitals() {
                 ) : (
                   <div className="rounded-2xl border border-blue-900/40 bg-slate-950/60 flex items-center gap-3 p-4">
                     <Clock3 className="h-4 w-4 text-cyan-400" />
-                    <p className="text-xs sm:text-sm text-slate-400 font-medium">
+                    <p className="text-xs sm:text-sm text-slate-500 font-medium">
                       No risk flags were recorded with your latest vitals snapshot.
                     </p>
                   </div>
@@ -465,50 +465,50 @@ export default function Vitals() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <Activity className="h-4.5 w-4.5 text-cyan-400" />
-                    <CardTitle className="text-base font-bold text-white font-['Manrope']">Body Metrics & Configured Health Profile</CardTitle>
+                    <CardTitle className="text-base font-bold text-white">Body Metrics & Configured Health Profile</CardTitle>
                   </div>
                   <Badge className="border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold">
                     From Settings
                   </Badge>
                 </div>
-                <CardDescription className="text-xs text-slate-400">
+                <CardDescription className="text-xs text-slate-500">
                   Baseline measurements and dietary parameters configured in your profile.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-blue-900/40 bg-slate-950/60 p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-cyan-400/80 font-bold">Height</p>
-                  <p className="mt-1 text-lg font-bold font-mono text-white">
+                  <p className="text-xs tracking-wide text-cyan-400/80 font-bold">Height</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-white">
                     {profile.height_cm ? `${profile.height_cm} cm` : "Not set"}
                   </p>
                   {profile.height_cm && (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       {Math.floor(profile.height_cm / 2.54 / 12)} ft {Math.round((profile.height_cm / 2.54) % 12)} in
                     </p>
                   )}
                 </div>
 
                 <div className="rounded-2xl border border-blue-900/40 bg-slate-950/60 p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-cyan-400/80 font-bold">Weight</p>
-                  <p className="mt-1 text-lg font-bold font-mono text-white">
+                  <p className="text-xs tracking-wide text-cyan-400/80 font-bold">Weight</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-white">
                     {profile.weight_kg ? `${profile.weight_kg} kg` : "Not set"}
                   </p>
                   {profile.weight_kg && (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       {Math.round(profile.weight_kg * 2.20462)} lbs
                     </p>
                   )}
                 </div>
 
                 <div className="rounded-2xl border border-blue-900/40 bg-slate-950/60 p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-cyan-400/80 font-bold">BMI</p>
-                  <p className="mt-1 text-lg font-bold font-mono text-cyan-300">
+                  <p className="text-xs tracking-wide text-cyan-400/80 font-bold">BMI</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-cyan-300">
                     {profile.height_cm && profile.weight_kg
                       ? `${(profile.weight_kg / Math.pow(profile.height_cm / 100, 2)).toFixed(1)} kg/m²`
                       : "—"}
                   </p>
                   {profile.height_cm && profile.weight_kg && (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       {(() => {
                         const bmi = profile.weight_kg / Math.pow(profile.height_cm / 100, 2);
                         if (bmi < 18.5) return "Underweight";
@@ -521,8 +521,8 @@ export default function Vitals() {
                 </div>
 
                 <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Active Diet</p>
-                  <p className="mt-1 text-lg font-bold text-slate-900 capitalize font-['Manrope']">
+                  <p className="text-xs tracking-wide text-slate-500 font-bold">Active Diet</p>
+                  <p className="mt-1 text-lg font-bold text-slate-900 capitalize">
                     {profile.dietary_preference || "Omnivore"}
                   </p>
                   <p className="text-xs text-slate-500">
@@ -539,10 +539,10 @@ export default function Vitals() {
         <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
           <Card className={portalPanelClass}>
             <CardHeader>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lime-500/15 text-lime-700 shadow-sm">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-700 shadow-sm">
                 <Activity className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base font-bold text-slate-900 font-['Manrope']">No vitals to show yet</CardTitle>
+              <CardTitle className="text-base font-bold text-slate-900">No vitals to show yet</CardTitle>
               <CardDescription className="text-xs text-slate-500">
                 Your account has uploads, but no linked vitals have been recorded yet from a care
                 relationship or device integration.
@@ -552,7 +552,7 @@ export default function Vitals() {
 
           <Card className={portalPanelClass}>
             <CardHeader>
-              <CardTitle className="text-base font-bold text-slate-900 font-['Manrope']">What unlocks this section</CardTitle>
+              <CardTitle className="text-base font-bold text-slate-900">What unlocks this section</CardTitle>
               <CardDescription className="text-xs text-slate-500">
                 This view turns on when your care record includes heart rate, blood pressure, glucose,
                 or future wearable data.
@@ -570,13 +570,13 @@ export default function Vitals() {
                   label: "Device Integrations",
                   value: "Wearable links can populate this area without mixing in fabricated numbers.",
                   icon: Watch,
-                  tone: "text-lime-600",
+                  tone: "text-blue-600",
                 },
                 {
                   label: "Clinical Reliability",
                   value: "Every value shown here stays tied to your own uploads and monitoring sources.",
                   icon: ShieldCheck,
-                  tone: "text-sky-600",
+                  tone: "text-blue-600",
                 },
               ].map((item) => {
                 const Icon = item.icon;
@@ -587,7 +587,7 @@ export default function Vitals() {
                         <Icon className={`h-4 w-4 ${item.tone}`} />
                       </span>
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{item.label}</p>
+                        <p className="text-xs font-semibold tracking-wide text-slate-500">{item.label}</p>
                         <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">{item.value}</p>
                       </div>
                     </div>

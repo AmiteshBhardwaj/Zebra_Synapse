@@ -30,19 +30,19 @@ import {
 
 const STATUS_META = {
   high: { label: "High", color: "#f43f5e", surface: "border-rose-200 bg-rose-50 text-rose-700" },
-  low: { label: "Low", color: "#0ea5e9", surface: "border-sky-200 bg-sky-50 text-sky-700" },
+  low: { label: "Low", color: "#0ea5e9", surface: "border-blue-200 bg-blue-50 text-blue-700" },
   borderline: { label: "Borderline", color: "#f59e0b", surface: "border-amber-200 bg-amber-50 text-amber-700" },
-  normal: { label: "Normal", color: "#84cc16", surface: "border-lime-200 bg-lime-50 text-lime-800" },
+  normal: { label: "Normal", color: "#11a78f", surface: "border-emerald-200 bg-emerald-50 text-emerald-800" },
   missing: { label: "Missing", color: "#94a3b8", surface: "border-slate-200 bg-slate-100 text-slate-700" },
 } as const;
 
 type StatTone = "teal" | "amber" | "rose" | "blue" | "slate" | "orange" | "violet";
 
 const STAT_TONE_CLASSES: Record<StatTone, string> = {
-  teal: "border-lime-100 bg-lime-50/40 text-slate-800",
+  teal: "border-blue-100 bg-blue-50/40 text-slate-800",
   amber: "border-amber-100 bg-amber-50/40 text-slate-800",
   rose: "border-rose-100 bg-rose-50/40 text-slate-800",
-  blue: "border-sky-100 bg-sky-50/40 text-slate-800",
+  blue: "border-blue-100 bg-blue-50/40 text-slate-800",
   slate: "border-slate-100 bg-slate-50/60 text-slate-800",
   orange: "border-orange-100 bg-orange-50/40 text-slate-800",
   violet: "border-purple-100 bg-purple-50/40 text-slate-800",
@@ -67,7 +67,7 @@ function shortLabel(label: string): string {
 }
 
 function getPanelCardClassName() {
-  return "rounded-[24px] border border-slate-100 bg-white text-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.02)]";
+  return "min-w-0 rounded-[20px] border border-slate-100 bg-white text-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.02)]";
 }
 
 export function getMetricStatusCounts(metrics: MetricAssessment[]) {
@@ -90,12 +90,12 @@ export function OverviewStatCards({
         <Card
           key={stat.label}
           className={cn(
-            "overflow-hidden rounded-[24px] border shadow-[0_4px_20px_rgba(0,0,0,0.02)]",
+            "overflow-hidden rounded-[20px] border shadow-[0_4px_20px_rgba(0,0,0,0.02)]",
             STAT_TONE_CLASSES[stat.tone ?? "slate"],
           )}
         >
           <CardContent className="space-y-2 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{stat.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{stat.label}</p>
             <p className="text-3xl font-bold leading-none text-slate-900">{stat.value}</p>
             <p className="text-xs text-slate-500">{stat.detail}</p>
           </CardContent>
@@ -127,11 +127,11 @@ export function MetricStatusDonut({
         <CardTitle className="text-slate-900 text-lg font-bold">{title}</CardTitle>
         <CardDescription className="text-slate-500 text-xs">{description}</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <ChartContainer config={config} className="mx-auto h-[260px] w-full max-w-[380px]">
+      <CardContent className="grid min-w-0 gap-4 grid-cols-1 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <ChartContainer config={config} className="min-w-0 mx-auto h-[260px] w-full max-w-[380px]">
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="key" />} />
-            <Pie data={data} dataKey="value" nameKey="key" innerRadius={64} outerRadius={100} paddingAngle={4}>
+            <Pie data={data} dataKey="value" nameKey="key" innerRadius="56%" outerRadius="84%" paddingAngle={4}>
               {data.map((entry) => (
                 <Cell key={entry.key} fill={entry.fill} />
               ))}
@@ -140,9 +140,9 @@ export function MetricStatusDonut({
           </PieChart>
         </ChartContainer>
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Tracked Biomarkers</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Tracked Biomarkers</p>
             <p className="mt-1 text-3xl font-bold text-slate-900">{total}</p>
             <p className="mt-1 text-xs text-slate-500">Visualized breakdown from active lab panel.</p>
           </div>
@@ -211,7 +211,7 @@ export function MetricPriorityBars({
                 <ChartTooltipContent
                   hideLabel
                   formatter={(_, __, item) => (
-                    <div className="flex w-full items-center justify-between gap-4">
+                    <div className="grid max-w-32 gap-1 sm:flex sm:max-w-none sm:items-center sm:justify-between sm:gap-4">
                       <span className="text-slate-500 text-xs">{item.payload.fullLabel}</span>
                       <span className="font-mono font-bold text-slate-900 text-xs">{item.payload.value}</span>
                     </div>
@@ -231,7 +231,7 @@ export function MetricPriorityBars({
             <Badge
               key={item.key}
               variant="outline"
-              className={cn("text-xs font-medium", STATUS_META[item.status].surface)}
+              className={cn("text-xs font-medium whitespace-normal", STATUS_META[item.status].surface)}
             >
               {item.fullLabel}: {item.value}
             </Badge>
@@ -308,7 +308,7 @@ export function MetricSparklineGrid({
       </CardHeader>
       <CardContent>
         {cards.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-400">
+          <div className="p-6 text-center text-xs text-slate-500">
             No historical trend sparklines available yet for this panel.
           </div>
         ) : (
@@ -347,7 +347,7 @@ export function MetricSparklineGrid({
                       <Area type="monotone" dataKey="value" stroke={card.fill} fill={`url(#fill-${card.key})`} strokeWidth={2.2} />
                     </AreaChart>
                   </ChartContainer>
-                  <p className="mt-2.5 text-[11px] text-slate-400">
+                  <p className="mt-2.5 text-[11px] text-slate-500">
                     Tracked across {card.series.length} record{card.series.length === 1 ? "" : "s"}.
                   </p>
                 </div>
@@ -372,7 +372,7 @@ export function CategoryBarChart({
   valueLabel?: string;
 }) {
   const config = items.reduce<ChartConfig>((acc, item) => {
-    acc[item.key] = { label: item.label, color: item.fill ?? "#84cc16" };
+    acc[item.key] = { label: item.label, color: item.fill ?? "#2856eb" };
     return acc;
   }, {});
 
@@ -394,7 +394,7 @@ export function CategoryBarChart({
                 <ChartTooltipContent
                   hideLabel
                   formatter={(value, _, item) => (
-                    <div className="flex w-full items-center justify-between gap-4">
+                    <div className="grid max-w-32 gap-1 sm:flex sm:max-w-none sm:items-center sm:justify-between sm:gap-4">
                       <span className="text-slate-500 text-xs">{item.payload.label}</span>
                       <span className="font-mono font-bold text-slate-900 text-xs">
                         {value}
@@ -407,7 +407,7 @@ export function CategoryBarChart({
             />
             <Bar dataKey="value" radius={8}>
               {items.map((item) => (
-                <Cell key={item.key} fill={item.fill ?? "#84cc16"} />
+                <Cell key={item.key} fill={item.fill ?? "#2856eb"} />
               ))}
             </Bar>
           </BarChart>
@@ -417,7 +417,7 @@ export function CategoryBarChart({
             <div key={item.key} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.fill ?? "#84cc16" }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.fill ?? "#2856eb" }} />
                   <span className="text-xs font-semibold text-slate-800">{item.label}</span>
                 </div>
                 <Badge variant="outline" className="border-slate-200 bg-white text-slate-800 text-xs font-semibold">

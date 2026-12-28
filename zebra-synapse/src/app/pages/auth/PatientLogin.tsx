@@ -1,7 +1,5 @@
 import WelcomePage from "../WelcomePage";
 
 export default function PatientLogin() {
-  return <WelcomePage initialTab="patient" defaultScrolled={true} />;
+  return <WelcomePage initialTab="patient" signIn />;
 }
-
-

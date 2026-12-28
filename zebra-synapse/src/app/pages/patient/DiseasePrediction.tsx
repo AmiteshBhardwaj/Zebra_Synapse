@@ -36,8 +36,8 @@ export default function DiseasePrediction() {
 
   if (loading || panelsLoading) {
     return (
-      <div className="h-full flex items-center justify-center p-6 bg-[#f6f8f5]">
-        <p className="text-sm text-[#A1A1AA]">Loading predictive models...</p>
+      <div className="pt-loading">
+        <p className="text-sm text-slate-600">Loading predictive models...</p>
       </div>
     );
   }
@@ -52,41 +52,17 @@ export default function DiseasePrediction() {
   }
 
   return (
-    <div className="h-full flex flex-col p-3 sm:p-4 lg:p-5 max-w-[1600px] mx-auto overflow-hidden bg-[#f6f8f5]">
-      {/* 1. COMPACT HEADER */}
-      <header className="flex shrink-0 flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 px-3.5 py-2 sm:px-4.5 sm:py-2.5 shadow-[0_4px_20px_rgba(30,100,180,0.05)] mb-2.5 sm:mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-[#0099ff] shadow-sm">
-            <TrendingUp className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 font-['Manrope'] leading-tight">
-                Disease Prediction
-              </h1>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#0284c7] uppercase tracking-wider font-['Manrope']">
-                Predictive Intelligence
-              </span>
-            </div>
-            <p className="text-[11px] font-medium text-slate-400 leading-tight">
-              {isAllReports
-                ? `Rule-based risk assessments synthesizing all ${panels.length} uploaded lab reports.`
-                : `Rule-based risk assessments grounded in report from ${activePanel ? formatLabDate(activePanel.recorded_at) : "selected panel"}.`}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-['Manrope']">
-          <span className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-700 font-semibold shadow-2xs font-['Manrope']">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            {hasPanels && activePanel ? `${predictions.length} Risk Models Active` : "Awaiting Biomarkers"}
-          </span>
+    <div className="pt-page pt-insights">
+      <header className="pt-heading">
+        <div>
+          <h1>Disease Prediction</h1>
+          <p>{isAllReports ? `Rule-based risk assessments from ${panels.length} lab report${panels.length === 1 ? "" : "s"}.` : `Rule-based risk assessments for ${activePanel ? formatLabDate(activePanel.recorded_at) : "the selected report"}.`}</p>
         </div>
       </header>
 
       {/* Scope Selector Control if multiple panels exist */}
       {hasPanels && panels.length > 1 && (
-        <div className="mb-3 shrink-0">
+        <div className="shrink-0">
           <ReportScopeSelector
             panels={panels}
             uploads={uploads}
@@ -101,11 +77,11 @@ export default function DiseasePrediction() {
       {/* 2. MAIN 2-COLUMN DASHBOARD */}
       {!hasPanels || !activePanel ? (
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Card className="rounded-[22px] bg-white border border-slate-100 p-5 shadow-sm">
+          <Card className="rounded-[20px] bg-white border border-slate-100 p-5 shadow-sm">
             <CardHeader className="p-0">
               <div className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-[#0099ff]" />
-                <CardTitle className="text-base font-bold text-slate-900 font-['Manrope']">
+                <TrendingUp className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base font-bold text-slate-900">
                   Awaiting Structured Biomarkers
                 </CardTitle>
               </div>
@@ -115,11 +91,11 @@ export default function DiseasePrediction() {
             </CardHeader>
           </Card>
 
-          <Card className="rounded-[22px] bg-white border border-slate-100 p-5 shadow-sm">
+          <Card className="rounded-[20px] bg-white border border-slate-100 p-5 shadow-sm">
             <CardHeader className="p-0">
               <div className="flex items-center gap-2">
-                <Info className="h-5 w-5 text-[#0099ff]" />
-                <CardTitle className="text-base font-bold text-slate-900 font-['Manrope']">Model Context</CardTitle>
+                <Info className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base font-bold text-slate-900">Model Context</CardTitle>
               </div>
               <CardDescription className="text-xs text-slate-500 mt-1">
                 Upload and process structured lab reports to unlock deterministic risk summaries.
@@ -128,19 +104,20 @@ export default function DiseasePrediction() {
           </Card>
         </div>
       ) : (
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
+        <div className="pt-briefer">
           {/* LEFT COLUMN: ACTIVE PREDICTIONS (SCROLLABLE LIST) */}
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-h-0">
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-2 shrink-0">
-              <h2 className="text-xs sm:text-sm font-bold text-slate-900 font-['Manrope']">
-                Active Inferred Risk Signals ({predictions.length})
+              <h2 className="text-base font-semibold text-slate-900">
+                Risk indicators ({predictions.length})
               </h2>
-              <span className="text-[11px] text-slate-400 font-medium">
-                {isAllReports ? "All Reports Synthesized" : "Single Report Focus"}
+              <span className="text-[11px] text-slate-500 font-medium">
+                {isAllReports ? "All reports" : "Selected report"}
               </span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
+            <div className="pt-list">
+              {predictions.length === 0 && <p className="pt-surface pt-muted">No risk indicators for this selection.</p>}
               {predictions.map((prediction) => {
                 const isHigh = prediction.level === "high";
                 const isMod = prediction.level === "moderate";
@@ -148,15 +125,15 @@ export default function DiseasePrediction() {
                   ? "border-rose-200 bg-rose-50 text-rose-800 font-bold"
                   : isMod
                   ? "border-amber-200 bg-amber-50 text-amber-800 font-bold"
-                  : "border-sky-200 bg-sky-50 text-[#0284c7] font-bold";
+                  : "border-blue-200 bg-blue-50 text-primary font-bold";
 
                 return (
                   <article
                     key={prediction.title}
-                    className="rounded-[22px] border border-slate-100 bg-white p-4 sm:p-4.5 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-sky-200 hover:shadow-md transition-all space-y-3"
+                    className="rounded-[20px] border border-slate-100 bg-white p-4 sm:p-4.5 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-blue-200 hover:shadow-md transition-all space-y-3"
                   >
                     {/* Header */}
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
@@ -164,23 +141,23 @@ export default function DiseasePrediction() {
                               ? "bg-rose-50 text-rose-600"
                               : isMod
                               ? "bg-amber-50 text-amber-600"
-                              : "bg-sky-50 text-[#0099ff]"
+                              : "bg-blue-50 text-primary"
                           }`}
                         >
                           <TrendingUp className="h-4.5 w-4.5" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-sm sm:text-base font-bold text-slate-900 font-['Manrope'] truncate">
+                          <h3 className="text-sm sm:text-base font-bold text-slate-900">
                             {prediction.title}
                           </h3>
-                          <p className="text-[11px] text-slate-400 truncate">
+                          <p className="text-[11px] text-slate-500">
                             {isAllReports
-                              ? `Evaluated across ${multiPanelMeta.totalReports} uploaded lab reports`
+                              ? `Based on ${multiPanelMeta.totalReports} lab report${multiPanelMeta.totalReports === 1 ? "" : "s"}`
                               : `Interpreted from structured panel dated ${formatLabDate(activePanel.recorded_at)}`}
                           </p>
                         </div>
                       </div>
-                      <Badge className={`border text-[10px] capitalize shrink-0 px-2.5 py-0.5 rounded-full ${levelBadgeClass}`}>
+                      <Badge className={`border text-[11px] capitalize shrink-0 px-2.5 py-0.5 rounded-full ${levelBadgeClass}`}>
                         {prediction.level} Risk
                       </Badge>
                     </div>
@@ -193,20 +170,20 @@ export default function DiseasePrediction() {
                     {/* Triggered Biomarkers Grid */}
                     {prediction.triggeredBiomarkers && prediction.triggeredBiomarkers.length > 0 && (
                       <div className="space-y-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Triggered Biomarker Evidence
+                        <p className="text-xs font-semibold tracking-wide text-slate-500">
+                          Related test results
                         </p>
-                        <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="pt-evidence">
                           {prediction.triggeredBiomarkers.map((bm) => (
                             <div
                               key={bm.key}
-                              className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-2.5 text-xs shadow-2xs"
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-2.5 text-xs shadow-2xs"
                             >
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="font-bold text-slate-900 truncate">{bm.label}</span>
+                              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                <span className="font-bold text-slate-900">{bm.label}</span>
                                 {bm.trend && (bm.trend.readingsCount ?? 0) > 1 && (
                                   <span
-                                    className={`rounded px-1.5 py-0.2 text-[9px] font-semibold inline-flex items-center ${
+                                    className={`rounded px-1.5 py-0.2 text-[11px] font-semibold inline-flex items-center ${
                                       bm.trend.direction === "worsening"
                                         ? "bg-rose-50 text-rose-800"
                                         : bm.trend.direction === "improving"
@@ -221,14 +198,14 @@ export default function DiseasePrediction() {
 
                               <div className="flex items-center gap-1.5 shrink-0">
                                 <span className="font-bold text-slate-900 text-xs">
-                                  {bm.value} <span className="text-[10px] text-slate-400 font-normal">{bm.unit}</span>
+                                  {bm.value} <span className="text-[11px] text-slate-500 font-normal">{bm.unit}</span>
                                 </span>
                                 <span
-                                  className={`rounded-md px-1.5 py-0.2 text-[9px] font-bold uppercase ${
+                                  className={`rounded-md px-1.5 py-0.2 text-[11px] font-bold uppercase ${
                                     bm.status === "high"
                                       ? "bg-rose-50 text-rose-800 border border-rose-200"
                                       : bm.status === "low"
-                                      ? "bg-sky-50 text-[#0284c7] border border-sky-200"
+                                      ? "bg-blue-50 text-primary border border-blue-200"
                                       : "bg-amber-50 text-amber-800 border border-amber-200"
                                   }`}
                                 >
@@ -242,11 +219,11 @@ export default function DiseasePrediction() {
                     )}
 
                     {/* Recommended Next Step */}
-                    <div className="flex items-center gap-2 text-xs bg-[#f8fafc] border border-slate-100 rounded-xl px-3 py-2.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-                        Next Step:
+                    <div className="flex flex-col items-start gap-1 text-xs bg-[#f8fafc] border border-slate-100 rounded-xl px-3 py-2.5">
+                      <span className="text-xs font-semibold tracking-wide text-slate-500 shrink-0">
+                        Next step
                       </span>
-                      <span className="font-semibold text-slate-800 text-[11px] truncate">{prediction.nextStep}</span>
+                      <span className="text-slate-800 text-sm leading-relaxed">{prediction.nextStep}</span>
                     </div>
                   </article>
                 );
@@ -255,9 +232,9 @@ export default function DiseasePrediction() {
           </div>
 
           {/* RIGHT COLUMN: CONTEXT & CLINICAL SAFEGUARDS */}
-          <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-3 min-h-0 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+          <div className="pt-aside">
             {/* Decision Support Amber Card */}
-            <div className="rounded-[22px] border border-amber-200 bg-amber-50/60 p-3.5 sm:p-4 text-xs space-y-1.5 shadow-2xs shrink-0">
+            <div className="rounded-[20px] border border-amber-200 bg-amber-50/60 p-3.5 sm:p-4 text-xs space-y-1.5 shadow-2xs shrink-0">
               <div className="flex items-center gap-2 text-amber-950 font-bold">
                 <ShieldAlert className="h-4 w-4 text-amber-800 shrink-0" />
                 <span>Decision Support Only</span>
@@ -268,21 +245,21 @@ export default function DiseasePrediction() {
             </div>
 
             {/* Model Context Card */}
-            <div className="rounded-[24px] bg-white border border-slate-100 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3">
-              <div className="flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm font-['Manrope'] border-b border-slate-100 pb-2.5">
-                <Info className="h-4 w-4 text-[#0099ff]" />
-                <span>Model Context & Synthesis</span>
+            <div className="rounded-[20px] bg-white border border-slate-100 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3">
+              <div className="flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm border-b border-slate-100 pb-2.5">
+                <Info className="h-4 w-4 text-primary" />
+                <span>Predictive intelligence</span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Overall Status</p>
+                  <p className="text-xs font-semibold tracking-wide text-slate-500">Overall Status</p>
                   <p className="mt-0.5 font-bold text-slate-900">{overall?.label ?? "Active Rule Synthesis"}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">{overall?.summary}</p>
                 </div>
 
                 <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Analysis Scope</p>
+                  <p className="text-xs font-semibold tracking-wide text-slate-500">Analysis Scope</p>
                   <p className="mt-0.5 font-bold text-slate-900 text-[11px]">
                     {isAllReports
                       ? `${multiPanelMeta.totalReports} reports (${multiPanelMeta.dateRange.spanText})`
@@ -291,24 +268,24 @@ export default function DiseasePrediction() {
                 </div>
 
                 <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Biomarker Coverage</p>
+                  <p className="text-xs font-semibold tracking-wide text-slate-500">Biomarker Coverage</p>
                   <p className="mt-0.5 font-bold text-slate-900 text-[11px]">
-                    {multiPanelMeta.uniqueBiomarkersCount} distinct biomarkers synthesized
+                    {multiPanelMeta.uniqueBiomarkersCount} distinct biomarkers
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Longitudinal Confidence Card */}
-            <div className="rounded-[22px] bg-[#f8fafc] border border-slate-100 p-3.5 text-xs text-slate-600 space-y-1.5 shadow-2xs shrink-0">
+            <div className="rounded-[20px] bg-[#f8fafc] border border-slate-100 p-3.5 text-xs text-slate-600 space-y-1.5 shadow-2xs shrink-0">
               <div className="flex items-center gap-1.5 font-bold text-slate-800 text-[11px]">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-                <span>Longitudinal Trajectory</span>
+                <span>Trends over time</span>
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
                 {multiPanelMeta.totalReports > 1
                   ? `Synthesizing across ${multiPanelMeta.totalReports} reports provides trend confidence and trajectory tracking.`
-                  : "Upload additional lab reports over time to unlock automated trajectory detection."}
+                  : "Add a second report to see how your results have changed."}
               </p>
             </div>
           </div>

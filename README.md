@@ -54,13 +54,12 @@ Zebra Synapse bridges this divide with an end-to-end clinical platform grounded 
 ## 🌟 Key Capabilities & Feature Inventory
 
 ### 🧑‍⚕️ 1. Patient Portal
-- **Longitudinal Dashboard (`PatientHome.tsx`):** Health status score, risk indicators, recent biomarker badges (`normal`, `borderline`, `high`, `low`), active prescriptions, and care action feed.
+- **Patient dashboard** — Rotate the body map and select a body system to see related lab values and trends. The dashboard also shows profile details, doctors and medications.
 - **Medical Records & Uploads (`MedicalRecordsInsights.tsx`):** Drag-and-drop PDF report upload, real-time extraction progress, Recharts longitudinal biomarker trend charts, and extraction draft inspector.
 - **Active Report Switching (`useActiveReport.ts`):** Session-persisted report selection dropdown that instantly switches clinical context across all insight screens.
 - **Interactive AI Lab Report Chat (`PatientLabChat.tsx`):**
   - Empathetic conversational assistant answering symptom questions grounded directly in the active report (e.g. explaining how low potassium and B12 cause dizziness).
   - Speech-to-text voice input via Web Speech API (`webkitSpeechRecognition`).
-  - Interactive 3D glowing robot mascot with animated micro-interactions.
   - Collapsible chat session sidebar (`ChatSessionSidebar.tsx`) with search, filter, history clearing, and token tracking.
   - Real-time verification badges: **"Awaiting Doctor Verification"**, **"Doctor Verified"**, and **"Doctor Revised"**.
 - **Deterministic Health Insights:**
@@ -85,7 +84,9 @@ Zebra Synapse bridges this divide with an end-to-end clinical platform grounded 
 - **Live Clinical Note Streaming (`RealtimeNote.tsx`):** Clinicians author consultation notes that stream in real time to the patient's screen via Supabase Realtime WebSocket broadcast channels (`consultation-{id}`).
 
 ### 🧬 4. 3D Visual Experience
-- **Interactive DNA Double Helix (`DnaCanvas3D.tsx`):** Three.js / React Three Fiber 3D hero rendering with GSAP scroll-triggered unzipping animation on the landing page.
+Drag, tap or use the arrow keys to rotate the DNA helix. Scrolling turns the model and leads into an interactive tour. The helix and patient body map include pause controls and respect reduced motion preferences.
+
+[Landing page](zebra-synapse/screenshots/redesign/landing.png) · [Patient dashboard](zebra-synapse/screenshots/redesign/patient.png) · [Doctor dashboard](zebra-synapse/screenshots/redesign/doctor.png) — screenshots use sample data.
 
 ---
 
@@ -171,8 +172,8 @@ flowchart TD
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
 | **Frontend** | React 18, Vite 6, TypeScript 5.7 | Core single-page web application |
-| **Styling & UI** | TailwindCSS v4, shadcn/ui, Lucide Icons | Dark glassmorphic design system |
-| **3D & Animations** | Three.js, React Three Fiber, GSAP ScrollTrigger | 3D DNA helix canvas & unzipping animations |
+| **Styling & UI** | Tailwind CSS v4, shadcn/ui, Lucide, DM Sans, Instrument Serif | Light theme and responsive portal navigation |
+| **3D & Animations** | Canvas 2D, CSS 3D transforms, Motion for React | Interactive DNA helix, body map and animated navigation |
 | **Data Viz** | Recharts | Longitudinal biomarker charts |
 | **Backend & DB** | Supabase Postgres (PostgreSQL 15+) | Relational clinical database with RLS |
 | **Authentication** | Supabase Auth | JWT sessions, role guards, 15-min timeout |
@@ -422,7 +423,7 @@ SeedPassword123!
 | **Patient** | `zebra-seed-patient-3@example.test` | Sofia Bennett | Longitudinal Panel Data (Cardio risk) |
 
 ### 5-Minute Evaluator Walkthrough
-1. **Interactive 3D Landing:** Explore the Three.js 3D DNA Helix canvas and scroll-triggered unzipping animation at [`/`](https://zebrasynapse.vercel.app/).
+1. Open `/`, rotate the DNA helix and select **Scroll to explore** to try each step of the guided tour.
 2. **Patient Experience:** Sign in as `zebra-seed-patient-1@example.test` -> View dashboard -> Inspect medical records & active report switching -> Explore multi-organ disease risk scores, nutrition plans, and ClinicalTrials.gov matches.
 3. **AI Lab Report Chat:** Open **AI Lab Chat (`/patient/lab-chat`)** -> Ask *"Why do I feel dizzy and weak?"* -> Review grounded biomarker explanation linking symptoms to low potassium, calcium, and B12 -> Notice **"Awaiting Doctor Verification"** badge.
 4. **Doctor Verification Workflow:** Sign in as `zebra-seed-doctor-1@example.test` -> Open Maya Thompson's chart -> Review her query -> Click **"Verify"** (or provide custom revision notes) -> Author a prescription.

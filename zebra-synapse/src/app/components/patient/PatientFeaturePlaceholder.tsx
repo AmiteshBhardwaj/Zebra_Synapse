@@ -68,9 +68,9 @@ export default function PatientFeaturePlaceholder({
 
         <div className={`${portalPanelClass} p-6`}>
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-white/42">Readiness Signals</p>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Readiness Signals</p>
             <h2 className="text-xl font-semibold text-white">What unlocks this section</h2>
-            <p className="text-sm leading-7 text-[#A1A1AA]">
+            <p className="text-sm leading-7 text-slate-600">
               These signals stay connected to your actual records so the portal does not show generic placeholder advice as if it were personal guidance.
             </p>
           </div>
@@ -87,7 +87,7 @@ export default function PatientFeaturePlaceholder({
                       <Icon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[11px] uppercase tracking-[0.18em] text-white/42">{item.label}</p>
+                      <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{item.label}</p>
                       <p className="mt-2 text-sm font-medium leading-6 text-white">{item.value}</p>
                     </div>
                   </div>

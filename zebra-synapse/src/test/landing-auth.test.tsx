@@ -1,28 +1,16 @@
-import React from "react";
+import { Routes, Route } from "react-router";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "./test-utils";
 import WelcomePage from "../app/pages/WelcomePage";
 import PatientLogin from "../app/pages/auth/PatientLogin";
 import DoctorLogin from "../app/pages/auth/DoctorLogin";
+import DoctorSignup from "../app/pages/auth/DoctorSignup";
 import DualLogin from "../app/pages/auth/DualLogin";
 import { GlassmorphicLoginCard } from "../app/components/GlassmorphicLoginCard";
 
-// Mock Three.js canvas and GSAP animations
 vi.mock("../app/components/DnaCanvas3D", () => ({
-  DnaCanvas3D: () => <div data-testid="dna-canvas-mock">3D DNA Canvas</div>,
-}));
-
-vi.mock("gsap", () => ({
-  default: {
-    registerPlugin: vi.fn(),
-    context: vi.fn(() => ({ revert: vi.fn() })),
-    to: vi.fn(),
-  },
-}));
-
-vi.mock("gsap/ScrollTrigger", () => ({
-  ScrollTrigger: {},
+  DnaCanvas3D: ({paused}: {paused: boolean}) => <div data-testid="dna-canvas" data-paused={paused} />,
 }));
 
 describe("Auth & Landing Page Components", () => {
@@ -41,27 +29,26 @@ describe("Auth & Landing Page Components", () => {
   });
 
   describe("WelcomePage Component", () => {
-    it("renders hero titles, feature signal cards, and 3D canvas", () => {
+    it("presents the interactive model, platform tour and both portals", () => {
       renderWithProviders(<WelcomePage />);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/your health,.*decoded/i);
+      expect(screen.getByTestId("dna-canvas")).toHaveAttribute("data-paused", "false");
+      fireEvent.click(screen.getByRole("button", {name: "Pause animation"}));
+      expect(screen.getByTestId("dna-canvas")).toHaveAttribute("data-paused", "true");
+      fireEvent.click(screen.getByRole("button", {name: "Play animation"}));
+      expect(screen.getByTestId("dna-canvas")).toHaveAttribute("data-paused", "false");
 
-      expect(screen.getByText(/BIOMARKER ENGINE/i)).toBeInTheDocument();
-      expect(screen.getByText(/CLINICAL AI SYNAPSE/i)).toBeInTheDocument();
-      expect(screen.getByText(/COLLABORATIVE CARE/i)).toBeInTheDocument();
-      expect(screen.getByTestId("dna-canvas-mock")).toBeInTheDocument();
-      expect(screen.getByText(/HIPAA Compliant/i)).toBeInTheDocument();
+      const results = screen.getByRole("button", {name: /explore your results/i});
+      fireEvent.click(results);
+      expect(results).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("button", {name: /add your lab report/i})).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getByRole("link", {name: "Patient portal"})).toHaveAttribute("href", "/login/patient");
+      expect(screen.getByRole("link", {name: "Doctor portal"})).toHaveAttribute("href", "/login/doctor");
+      expect(screen.getByRole("link", {name: "Sign in"})).toHaveAttribute("href", "/login");
     });
 
-    it("renders call-to-action button to proceed to login", () => {
-      renderWithProviders(<WelcomePage />);
-
-      const loginBtn = screen.getByRole("button", { name: /proceed to login/i });
-      expect(loginBtn).toBeInTheDocument();
-      fireEvent.click(loginBtn);
-    });
-
-    it("handles reduced motion preferences cleanly without overlapping hero and login card", () => {
-      // Mock prefers-reduced-motion: reduce = true
-      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    it("starts paused with reduced motion and opens only the selected login screen", () => {
+      vi.mocked(window.matchMedia).mockImplementation(query => ({
         matches: query.includes("prefers-reduced-motion"),
         media: query,
         onchange: null,
@@ -71,27 +58,42 @@ describe("Auth & Landing Page Components", () => {
         removeEventListener: vi.fn(),
         dispatchEvent: vi.fn(),
       }));
+      renderWithProviders(
+        <Routes>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/login/doctor" element={<DoctorLogin />} />
+        </Routes>
+      );
 
+      expect(screen.getByTestId("dna-canvas")).toHaveAttribute("data-paused", "true");
+      expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("link", {name: "Doctor portal"}));
+      expect(screen.getByLabelText("Email address")).toHaveAttribute("placeholder", "dr.smith@zebrasynapse.io");
+      expect(screen.queryByRole("link", {name: "Patient portal"})).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("link", {name: "Back home"}));
+      expect(screen.getByRole("link", {name: "Patient portal"})).toBeInTheDocument();
+    });
+
+    it("opens and dismisses section navigation on small screens", () => {
       renderWithProviders(<WelcomePage />);
+      fireEvent.click(screen.getByRole("button", {name: "Open menu"}));
+      expect(screen.getByRole("button", {name: "Close menu"})).toHaveAttribute("aria-expanded", "true");
+      fireEvent.keyDown(window, {key: "Escape"});
+      expect(screen.getByRole("button", {name: "Open menu"})).toHaveAttribute("aria-expanded", "false");
+    });
 
-      // Hero should be visible
-      expect(screen.getByText(/BIOMARKER ENGINE/i)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /proceed to login/i })).toBeInTheDocument();
-
-      // Proceed to login click triggers transition
-      const proceedBtn = screen.getByRole("button", { name: /proceed to login/i });
-      fireEvent.click(proceedBtn);
-
-      // Now login view should be active with Platform Overview back button
-      expect(screen.getByRole("button", { name: /platform overview/i })).toBeInTheDocument();
-      expect(screen.getByPlaceholderText(/patient@zebrasynapse\.io/i)).toBeInTheDocument();
-
-      // Click back to overview
-      const backBtn = screen.getByRole("button", { name: /platform overview/i });
-      fireEvent.click(backBtn);
-
-      // Sign In button should now be available in header
-      expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
+    it("opens registration at the top of the form from the portal section", () => {
+      renderWithProviders(
+        <Routes>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/signup/doctor" element={<DoctorSignup />} />
+        </Routes>
+      );
+      vi.mocked(window.scrollTo).mockClear();
+      fireEvent.click(screen.getByRole("link", {name: "Create a doctor account"}));
+      expect(screen.getByRole("heading", {name: "Create your account"})).toBeInTheDocument();
+      expect(screen.getByLabelText(/license number/i)).toBeInTheDocument();
+      expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
     });
   });
 
@@ -127,14 +129,16 @@ describe("Auth & Landing Page Components", () => {
   describe("Dedicated Auth Pages", () => {
     it("renders PatientLogin page with login form", () => {
       renderWithProviders(<PatientLogin />);
-      expect(screen.getByRole("button", { name: /proceed to login/i })).toBeInTheDocument();
-      expect(screen.getByText(/BIOMARKER ENGINE/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Patient" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/signup/patient");
     });
 
     it("renders DoctorLogin page with login form", () => {
       renderWithProviders(<DoctorLogin />);
-      expect(screen.getByRole("button", { name: /proceed to login/i })).toBeInTheDocument();
-      expect(screen.getByText(/BIOMARKER ENGINE/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Doctor" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/signup/doctor");
     });
 
     it("renders DualLogin portal selector with Patient and Clinician options", () => {

@@ -1,15 +1,6 @@
+import { localDay } from "./ClinicalUI";
 import { useState } from "react";
-import {
-  Calendar,
-  Clock,
-  Plus,
-  Video,
-  Building,
-  FileText,
-  User,
-  Activity,
-  CheckCircle2,
-} from "lucide-react";
+import { Calendar, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -42,6 +33,9 @@ type Props = {
   defaultPatientId?: string;
   onScheduled?: () => void;
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  defaultDate?: string;
 };
 
 export default function QuickScheduleAppointmentDialog({
@@ -49,14 +43,16 @@ export default function QuickScheduleAppointmentDialog({
   defaultPatientId,
   onScheduled,
   trigger,
+  open: externalOpen,
+  onOpenChange,
+  defaultDate,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [selectedPatientId, setSelectedPatientId] = useState<string>(defaultPatientId || "");
   const [customName, setCustomName] = useState("");
-  const [date, setDate] = useState<string>(() => {
-    const today = new Date();
-    return today.toISOString().split("T")[0];
-  });
+  const [date, setDate] = useState(() => defaultDate ?? localDay());
   const [time, setTime] = useState<string>("09:00 AM");
   const [type, setType] = useState<"in-person" | "teleconsult" | "follow-up" | "lab-review">("teleconsult");
   const [condition, setCondition] = useState("");
@@ -68,6 +64,7 @@ export default function QuickScheduleAppointmentDialog({
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
     if (isOpen) {
+      setDate(defaultDate ?? localDay());
       if (defaultPatientId) {
         setSelectedPatientId(defaultPatientId);
         const p = patients.find((pat) => pat.patientId === defaultPatientId);
@@ -81,7 +78,8 @@ export default function QuickScheduleAppointmentDialog({
 
   const handlePatientSelect = (val: string) => {
     setSelectedPatientId(val);
-    if (val !== "custom") {
+    if (val === "custom") setCondition("");
+    else {
       const found = patients.find((p) => p.patientId === val);
       if (found) {
         setCondition(found.condition || "");
@@ -127,7 +125,7 @@ export default function QuickScheduleAppointmentDialog({
       id: `apt-${Date.now()}`,
       patientId: pId,
       patientName: pName,
-      condition: condition.trim() || "Clinical Consultation",
+      condition: condition.trim() || patients.find(p => p.patientId === pId)?.condition || "Clinical consultation",
       date,
       time,
       durationMinutes: type === "teleconsult" ? 30 : 45,
@@ -136,7 +134,6 @@ export default function QuickScheduleAppointmentDialog({
       location,
       notes: notes.trim() || undefined,
       urgency,
-      vitalsSummary: "Baseline Monitored",
     };
 
     const current = loadDoctorAppointments();
@@ -146,6 +143,10 @@ export default function QuickScheduleAppointmentDialog({
     toast.success(`Appointment scheduled with ${pName} for ${date} at ${time}`);
     setSubmitting(false);
     setOpen(false);
+    setCustomName("");
+    setNotes("");
+    setCondition("");
+    setSelectedPatientId("");
     onScheduled?.();
   };
 
@@ -157,7 +158,7 @@ export default function QuickScheduleAppointmentDialog({
         ) : (
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3E36B0] hover:bg-[#312B91] text-white text-xs font-bold shadow-sm shadow-[#3E36B0]/20 transition-all active:scale-95 cursor-pointer"
+            className="clinic-action"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Book Visit</span>
@@ -165,13 +166,13 @@ export default function QuickScheduleAppointmentDialog({
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-w-md p-6 bg-white border border-slate-200 rounded-[28px] shadow-2xl text-[#111111] font-poppins">
+      <DialogContent className="clinic-dialog sm:max-w-[540px]">
         <DialogHeader className="space-y-1">
-          <div className="flex items-center gap-2 text-[#3E36B0]">
-            <div className="w-8 h-8 rounded-xl bg-[#E5ECF9] flex items-center justify-center">
-              <Calendar className="w-4 h-4 text-[#3E36B0]" />
+          <div className="flex items-center gap-2 text-[#2856eb]">
+            <div className="w-8 h-8 rounded-xl bg-[#edf3ff] flex items-center justify-center">
+              <Calendar className="w-4 h-4 text-[#2856eb]" />
             </div>
-            <DialogTitle className="text-lg font-extrabold text-[#111111]">
+            <DialogTitle className="text-lg font-extrabold text-[#101c38]">
               Schedule Consultation
             </DialogTitle>
           </div>
@@ -183,9 +184,9 @@ export default function QuickScheduleAppointmentDialog({
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           {/* Patient Selection */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-slate-700">Patient</Label>
+            <Label htmlFor="visit-patient" className="text-xs font-bold text-slate-700">Patient</Label>
             <Select value={selectedPatientId} onValueChange={handlePatientSelect}>
-              <SelectTrigger className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
+              <SelectTrigger id="visit-patient" className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
                 <SelectValue placeholder="Select patient..." />
               </SelectTrigger>
               <SelectContent className="bg-white border-slate-200 text-xs font-medium">
@@ -201,8 +202,8 @@ export default function QuickScheduleAppointmentDialog({
 
           {selectedPatientId === "custom" && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Patient Full Name</Label>
-              <Input
+              <Label htmlFor="visit-patient-full-name" className="text-xs font-bold text-slate-700">Patient Full Name</Label>
+              <Input id="visit-patient-full-name"
                 type="text"
                 placeholder="e.g. John Doe"
                 value={customName}
@@ -216,8 +217,8 @@ export default function QuickScheduleAppointmentDialog({
           {/* Date & Time Slot */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Date</Label>
-              <Input
+              <Label htmlFor="visit-date" className="text-xs font-bold text-slate-700">Date</Label>
+              <Input id="visit-date"
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
@@ -227,9 +228,9 @@ export default function QuickScheduleAppointmentDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Time Slot</Label>
+              <Label htmlFor="visit-time-slot" className="text-xs font-bold text-slate-700">Time Slot</Label>
               <Select value={time} onValueChange={setTime}>
-                <SelectTrigger className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
+                <SelectTrigger id="visit-time-slot" className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white border-slate-200 text-xs font-medium max-h-48">
@@ -246,36 +247,36 @@ export default function QuickScheduleAppointmentDialog({
           {/* Consultation Type & Urgency */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Consultation Type</Label>
+              <Label htmlFor="visit-consultation-type" className="text-xs font-bold text-slate-700">Consultation Type</Label>
               <Select
                 value={type}
                 onValueChange={(val: any) => setType(val)}
               >
-                <SelectTrigger className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
+                <SelectTrigger id="visit-consultation-type" className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white border-slate-200 text-xs font-medium">
-                  <SelectItem value="teleconsult">📹 Teleconsultation</SelectItem>
-                  <SelectItem value="in-person">🏥 In-Person Visit</SelectItem>
-                  <SelectItem value="lab-review">🔬 Lab Review</SelectItem>
-                  <SelectItem value="follow-up">📋 Follow-Up</SelectItem>
+                  <SelectItem value="teleconsult">Teleconsultation</SelectItem>
+                  <SelectItem value="in-person">In-Person Visit</SelectItem>
+                  <SelectItem value="lab-review">Lab Review</SelectItem>
+                  <SelectItem value="follow-up">Follow-Up</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Priority</Label>
+              <Label htmlFor="visit-priority" className="text-xs font-bold text-slate-700">Priority</Label>
               <Select
                 value={urgency}
                 onValueChange={(val: any) => setUrgency(val)}
               >
-                <SelectTrigger className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
+                <SelectTrigger id="visit-priority" className="w-full h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-semibold">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white border-slate-200 text-xs font-medium">
-                  <SelectItem value="normal">Standard (Normal)</SelectItem>
+                  <SelectItem value="normal">Standard</SelectItem>
                   <SelectItem value="priority">Priority</SelectItem>
-                  <SelectItem value="urgent">🚨 Urgent Attention</SelectItem>
+                  <SelectItem value="urgent">Urgent</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -283,10 +284,10 @@ export default function QuickScheduleAppointmentDialog({
 
           {/* Condition / Reason */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-slate-700">Clinical Focus / Condition</Label>
-            <Input
+            <Label htmlFor="visit-reason-for-visit" className="text-xs font-bold text-slate-700">Reason for visit</Label>
+            <Input id="visit-reason-for-visit"
               type="text"
-              placeholder="e.g. Hypertension Follow-up, Genomic Review"
+              placeholder="Reason for this appointment"
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
               className="h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-medium"
@@ -295,10 +296,10 @@ export default function QuickScheduleAppointmentDialog({
 
           {/* Notes */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-slate-700">Clinical Notes (Optional)</Label>
-            <Input
+            <Label htmlFor="visit-notes" className="text-xs font-bold text-slate-700">Notes (optional)</Label>
+            <Input id="visit-notes"
               type="text"
-              placeholder="e.g. Review latest lipid panel & adjust dosage"
+              placeholder="Add a note for this visit"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="h-10 rounded-xl bg-[#F4F6FC] border-slate-200 text-xs font-medium"
@@ -309,14 +310,14 @@ export default function QuickScheduleAppointmentDialog({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              className="clinic-button"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-xl bg-[#3E36B0] hover:bg-[#312B91] text-white text-xs font-bold shadow-md shadow-[#3E36B0]/25 transition-all cursor-pointer disabled:opacity-50"
+              className="clinic-action"
             >
               {submitting ? "Booking..." : "Confirm Appointment"}
             </button>

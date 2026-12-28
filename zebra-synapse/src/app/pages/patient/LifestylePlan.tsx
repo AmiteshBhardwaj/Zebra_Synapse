@@ -565,7 +565,7 @@ export default function LifestylePlan() {
       <section className={`${portalPanelClass} p-5 sm:p-6 bg-gradient-to-br from-slate-900 via-[#0a152e] to-[#041026] text-white border-blue-900/50 shadow-xl overflow-hidden relative`}>
         {/* Glow Accent Backdrop */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-lime-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
           
@@ -575,10 +575,10 @@ export default function LifestylePlan() {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
                 <Flame className="h-4 w-4" />
               </span>
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
+              <h3 className="text-xs tabular-nums font-bold uppercase tracking-wider text-cyan-300">
                 Daily Metabolic Energy Balance
               </h3>
-              <Badge variant="outline" className="text-[10px] font-mono border-blue-400/30 text-blue-200 ml-auto sm:ml-2">
+              <Badge variant="outline" className="text-[11px] tabular-nums border-blue-400/30 text-blue-200 ml-auto sm:ml-2">
                 {settings.goal.replace("_", " ").toUpperCase()}
               </Badge>
             </div>
@@ -586,34 +586,34 @@ export default function LifestylePlan() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               {/* Daily Target */}
               <div className="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/50">
-                <p className="text-[11px] font-medium text-slate-400">Target Budget</p>
-                <p className="text-lg font-mono font-bold text-white mt-0.5">
-                  {calorieTarget} <span className="text-xs font-sans text-slate-400">kcal</span>
+                <p className="text-[11px] font-medium text-slate-500">Target Budget</p>
+                <p className="text-lg tabular-nums font-bold text-white mt-0.5">
+                  {calorieTarget} <span className="text-xs font-sans text-slate-500">kcal</span>
                 </p>
               </div>
 
               {/* Consumed Food */}
               <div className="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/50">
-                <p className="text-[11px] font-medium text-slate-400">Food Consumed</p>
-                <p className="text-lg font-mono font-bold text-lime-400 mt-0.5">
-                  {consumedTotals.calories} <span className="text-xs font-sans text-slate-400">kcal</span>
+                <p className="text-[11px] font-medium text-slate-500">Food Consumed</p>
+                <p className="text-lg tabular-nums font-bold text-blue-400 mt-0.5">
+                  {consumedTotals.calories} <span className="text-xs font-sans text-slate-500">kcal</span>
                 </p>
               </div>
 
               {/* Workout Burn */}
               <div className="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/50">
-                <p className="text-[11px] font-medium text-slate-400">Workout Burn</p>
-                <p className="text-lg font-mono font-bold text-amber-400 mt-0.5">
-                  -{estimatedWorkoutBurnKcal} <span className="text-xs font-sans text-slate-400">kcal</span>
+                <p className="text-[11px] font-medium text-slate-500">Workout Burn</p>
+                <p className="text-lg tabular-nums font-bold text-amber-400 mt-0.5">
+                  -{estimatedWorkoutBurnKcal} <span className="text-xs font-sans text-slate-500">kcal</span>
                 </p>
               </div>
 
               {/* Net Balance */}
               <div className="p-3 rounded-2xl bg-slate-800/60 border border-cyan-500/30 bg-cyan-950/20">
                 <p className="text-[11px] font-medium text-cyan-300">Remaining Budget</p>
-                <p className="text-lg font-mono font-bold text-cyan-400 mt-0.5">
+                <p className="text-lg tabular-nums font-bold text-cyan-400 mt-0.5">
                   {Math.max(0, calorieTarget - consumedTotals.calories + estimatedWorkoutBurnKcal)}{" "}
-                  <span className="text-xs font-sans text-slate-400">kcal</span>
+                  <span className="text-xs font-sans text-slate-500">kcal</span>
                 </p>
               </div>
             </div>
@@ -626,7 +626,7 @@ export default function LifestylePlan() {
                 <ShieldCheck className="h-4 w-4 text-emerald-400" />
                 Active Clinical Safeguards
               </span>
-              <span className="text-[10px] font-mono text-slate-400">
+              <span className="text-[11px] tabular-nums text-slate-500">
                 {activePanel?.recorded_at ? formatLabDate(activePanel.recorded_at) : "Standard Guidelines"}
               </span>
             </div>
@@ -679,7 +679,7 @@ export default function LifestylePlan() {
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
               }`}
             >
-              <Icon className={`h-4 w-4 ${isActive ? "text-cyan-400" : "text-slate-400"}`} />
+              <Icon className={`h-4 w-4 ${isActive ? "text-cyan-400" : "text-slate-500"}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -699,8 +699,8 @@ export default function LifestylePlan() {
             <div className={`${portalPanelClass} p-5 flex items-center justify-between`}>
               <div>
                 <p className="text-xs font-semibold text-slate-500">Protein</p>
-                <p className="text-xl font-bold font-mono text-slate-900 mt-1">
-                  {consumedTotals.protein} <span className="text-xs font-normal text-slate-400">/ {macroTargets.grams.protein}g</span>
+                <p className="text-xl font-bold tabular-nums text-slate-900 mt-1">
+                  {consumedTotals.protein} <span className="text-xs font-normal text-slate-500">/ {macroTargets.grams.protein}g</span>
                 </p>
                 <div className="w-28 h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
                   <div
@@ -718,17 +718,17 @@ export default function LifestylePlan() {
             <div className={`${portalPanelClass} p-5 flex items-center justify-between`}>
               <div>
                 <p className="text-xs font-semibold text-slate-500">Complex Carbs</p>
-                <p className="text-xl font-bold font-mono text-slate-900 mt-1">
-                  {consumedTotals.carbs} <span className="text-xs font-normal text-slate-400">/ {macroTargets.grams.carbs}g</span>
+                <p className="text-xl font-bold tabular-nums text-slate-900 mt-1">
+                  {consumedTotals.carbs} <span className="text-xs font-normal text-slate-500">/ {macroTargets.grams.carbs}g</span>
                 </p>
                 <div className="w-28 h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
                   <div
-                    className="h-full bg-lime-500 rounded-full transition-all"
+                    className="h-full bg-blue-500 rounded-full transition-all"
                     style={{ width: `${Math.min(100, (consumedTotals.carbs / (macroTargets.grams.carbs || 1)) * 100)}%` }}
                   />
                 </div>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-50 text-lime-600 font-bold text-xs">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 font-bold text-xs">
                 {Math.round((consumedTotals.carbs / (macroTargets.grams.carbs || 1)) * 100)}%
               </span>
             </div>
@@ -737,8 +737,8 @@ export default function LifestylePlan() {
             <div className={`${portalPanelClass} p-5 flex items-center justify-between`}>
               <div>
                 <p className="text-xs font-semibold text-slate-500">Healthy Fats</p>
-                <p className="text-xl font-bold font-mono text-slate-900 mt-1">
-                  {consumedTotals.fat} <span className="text-xs font-normal text-slate-400">/ {macroTargets.grams.fat}g</span>
+                <p className="text-xl font-bold tabular-nums text-slate-900 mt-1">
+                  {consumedTotals.fat} <span className="text-xs font-normal text-slate-500">/ {macroTargets.grams.fat}g</span>
                 </p>
                 <div className="w-28 h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
                   <div
@@ -753,22 +753,22 @@ export default function LifestylePlan() {
             </div>
 
             {/* Daily Hydration */}
-            <div className={`${portalPanelClass} p-5 flex items-center justify-between bg-sky-50/50 border-sky-100`}>
+            <div className={`${portalPanelClass} p-5 flex items-center justify-between bg-blue-50/50 border-blue-100`}>
               <div>
-                <p className="text-xs font-semibold text-sky-800 flex items-center gap-1">
-                  <Droplets className="h-3.5 w-3.5 text-sky-600" /> Hydration
+                <p className="text-xs font-semibold text-blue-800 flex items-center gap-1">
+                  <Droplets className="h-3.5 w-3.5 text-blue-600" /> Hydration
                 </p>
-                <p className="text-xl font-bold font-mono text-sky-950 mt-1">
-                  {(waterConsumedMl / 1000).toFixed(1)} <span className="text-xs font-normal text-sky-600">/ {(settings.dailyWaterTargetMl / 1000).toFixed(1)} L</span>
+                <p className="text-xl font-bold tabular-nums text-blue-950 mt-1">
+                  {(waterConsumedMl / 1000).toFixed(1)} <span className="text-xs font-normal text-blue-600">/ {(settings.dailyWaterTargetMl / 1000).toFixed(1)} L</span>
                 </p>
                 <button
                   onClick={() => handleAddWater(250)}
-                  className="mt-2 text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-100 hover:bg-sky-200 px-2.5 py-1 rounded-lg transition-all"
+                  className="mt-2 text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition-all"
                 >
                   +250 ml Glass
                 </button>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500 text-white font-bold text-xs shadow-md shadow-sky-500/20">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white font-bold text-xs shadow-md shadow-blue-500/20">
                 {Math.min(100, Math.round((waterConsumedMl / (settings.dailyWaterTargetMl || 2500)) * 100))}%
               </span>
             </div>
@@ -782,7 +782,7 @@ export default function LifestylePlan() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-lime-600" />
+                  <Calendar className="h-5 w-5 text-blue-600" />
                   Prescribed 7-Day Meal Plan
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -811,12 +811,12 @@ export default function LifestylePlan() {
                   onClick={() => setSelectedPlanDay(d.dayNumber)}
                   className={`px-4 py-2.5 rounded-2xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                     selectedPlanDay === d.dayNumber
-                      ? "bg-lime-500 text-slate-950 font-bold shadow-md shadow-lime-500/20 scale-105"
+                      ? "bg-primary text-white font-bold shadow-md shadow-blue-500/20 scale-105"
                       : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/60"
                   }`}
                 >
                   {d.dayName}
-                  <span className="block text-[10px] opacity-75 font-mono">{d.totalNutrition.calories} kcal</span>
+                  <span className="block text-[11px] opacity-75 tabular-nums">{d.totalNutrition.calories} kcal</span>
                 </button>
               ))}
             </div>
@@ -836,10 +836,10 @@ export default function LifestylePlan() {
                   {mealsList.map((m) => (
                     <div
                       key={m.type}
-                      className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 hover:border-lime-300 transition-all space-y-3"
+                      className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 hover:border-blue-300 transition-all space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                        <span className="text-xs tabular-nums font-bold uppercase tracking-wider text-slate-500">
                           {m.label}
                         </span>
                         <Button
@@ -849,7 +849,7 @@ export default function LifestylePlan() {
                           }}
                           variant="ghost"
                           size="sm"
-                          className="h-7 text-xs text-lime-700 hover:bg-lime-100/60 rounded-lg"
+                          className="h-7 text-xs text-blue-700 hover:bg-blue-100/60 rounded-lg"
                         >
                           <RefreshCw className="h-3 w-3 mr-1" /> Swap
                         </Button>
@@ -861,15 +861,15 @@ export default function LifestylePlan() {
                       </div>
 
                       {/* Nutrient Pills */}
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono pt-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums pt-1">
                         <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-800 font-bold">
                           {m.recipe.calories} kcal
                         </span>
-                        <span className="text-slate-400">•</span>
+                        <span className="text-slate-500">•</span>
                         <span className="text-cyan-700">P: {m.recipe.protein}g</span>
-                        <span className="text-slate-400">•</span>
-                        <span className="text-lime-700">C: {m.recipe.carbs}g</span>
-                        <span className="text-slate-400">•</span>
+                        <span className="text-slate-500">•</span>
+                        <span className="text-blue-700">C: {m.recipe.carbs}g</span>
+                        <span className="text-slate-500">•</span>
                         <span className="text-amber-700">F: {m.recipe.fat}g</span>
                       </div>
                     </div>
@@ -884,11 +884,11 @@ export default function LifestylePlan() {
           <div className={`${portalPanelClass} p-5 sm:p-6 space-y-4`}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900">Today's Logged Foods</h3>
-              <span className="text-xs font-mono text-slate-500">{loggedFoods.length} items logged</span>
+              <span className="text-xs tabular-nums text-slate-500">{loggedFoods.length} items logged</span>
             </div>
 
             {loggedFoods.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-3 text-center">No foods logged today yet.</p>
+              <p className="text-xs text-slate-500 italic py-3 text-center">No foods logged today yet.</p>
             ) : (
               <div className="space-y-2">
                 {loggedFoods.map((item) => (
@@ -898,16 +898,16 @@ export default function LifestylePlan() {
                   >
                     <div>
                       <span className="font-bold text-slate-900">{item.name}</span>
-                      <span className="text-slate-400 ml-2">({item.servingSize})</span>
+                      <span className="text-slate-500 ml-2">({item.servingSize})</span>
                     </div>
-                    <div className="flex items-center gap-3 font-mono">
+                    <div className="flex items-center gap-3 tabular-nums">
                       <span className="font-bold text-slate-700">{item.calories} kcal</span>
                       <button
                         onClick={() => {
                           setLoggedFoods((prev) => prev.filter((f) => f.id !== item.id));
                           toast.info(`Removed ${item.name}`);
                         }}
-                        className="text-slate-400 hover:text-rose-600 transition-colors"
+                        className="text-slate-500 hover:text-rose-600 transition-colors"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -965,7 +965,7 @@ export default function LifestylePlan() {
                   }`}
                 >
                   Day {d.dayNumber}: {d.dayName}
-                  <span className="block text-[10px] opacity-75 font-mono">{d.focus}</span>
+                  <span className="block text-[11px] opacity-75 tabular-nums">{d.focus}</span>
                 </button>
               ))}
             </div>
@@ -981,14 +981,14 @@ export default function LifestylePlan() {
                     <p className="text-xs text-slate-600 mt-0.5">{activeWorkoutDay.intensity} • {activeWorkoutDay.estimatedDurationMin} min session</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs font-mono text-slate-500">Estimated Burn</p>
-                    <p className="text-lg font-mono font-bold text-amber-700">~{activeWorkoutDay.estimatedCalories} kcal</p>
+                    <p className="text-xs tabular-nums text-slate-500">Estimated Burn</p>
+                    <p className="text-lg tabular-nums font-bold text-amber-700">~{activeWorkoutDay.estimatedCalories} kcal</p>
                   </div>
                 </div>
 
                 {/* Phase 1: Warmup */}
                 <div className="space-y-3">
-                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-700 flex items-center gap-1.5">
+                  <h5 className="text-xs tabular-nums font-bold uppercase tracking-wider text-cyan-700 flex items-center gap-1.5">
                     <Zap className="h-4 w-4" /> 1. Dynamic Warm-Up (5 - 8 Minutes)
                   </h5>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1019,7 +1019,7 @@ export default function LifestylePlan() {
 
                 {/* Phase 2: Main Compound & Aerobic Workout */}
                 <div className="space-y-3">
-                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+                  <h5 className="text-xs tabular-nums font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
                     <Flame className="h-4 w-4" /> 2. Main Training Circuit (20 - 25 Minutes)
                   </h5>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1039,15 +1039,15 @@ export default function LifestylePlan() {
                                 {ex.name}
                               </p>
                               {ex.equipment && (
-                                <Badge variant="outline" className="text-[9px] font-mono border-slate-200">
+                                <Badge variant="outline" className="text-[11px] tabular-nums border-slate-200">
                                   {ex.equipment}
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-[11px] text-slate-600 mt-1 font-mono">
+                            <p className="text-[11px] text-slate-600 mt-1 tabular-nums">
                               {ex.sets ? `${ex.sets} sets × ${ex.reps || `${ex.durationMin || 5}m`}` : `${ex.durationMin || 5}m`} • Rest: {ex.restSec || 60}s
                             </p>
-                            {ex.safetyNote && <p className="text-[11px] text-slate-400 italic mt-0.5">{ex.safetyNote}</p>}
+                            {ex.safetyNote && <p className="text-[11px] text-slate-500 italic mt-0.5">{ex.safetyNote}</p>}
                           </div>
                           <span className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 ${isDone ? "bg-emerald-500 text-white" : "border-2 border-slate-300"}`}>
                             {isDone && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -1060,7 +1060,7 @@ export default function LifestylePlan() {
 
                 {/* Phase 3: Cooldown */}
                 <div className="space-y-3">
-                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                  <h5 className="text-xs tabular-nums font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
                     <Heart className="h-4 w-4" /> 3. Restorative Cool-Down (5 Minutes)
                   </h5>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1091,7 +1091,7 @@ export default function LifestylePlan() {
 
               </div>
             ) : (
-              <p className="text-xs text-slate-400 py-6 text-center">Loading workout recommendations...</p>
+              <p className="text-xs text-slate-500 py-6 text-center">Loading workout recommendations...</p>
             )}
 
           </div>
@@ -1120,7 +1120,7 @@ export default function LifestylePlan() {
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <HeartPulse className="h-4 w-4 text-rose-500" /> Cardiovascular & Lipids
                   </span>
-                  <Badge variant="outline" className="text-[10px] border-rose-200 text-rose-700 bg-rose-50">
+                  <Badge variant="outline" className="text-[11px] border-rose-200 text-rose-700 bg-rose-50">
                     High Priority
                   </Badge>
                 </div>
@@ -1138,7 +1138,7 @@ export default function LifestylePlan() {
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <Activity className="h-4 w-4 text-amber-500" /> Glycemic Control & HbA1c
                   </span>
-                  <Badge variant="outline" className="text-[10px] border-amber-200 text-amber-700 bg-amber-50">
+                  <Badge variant="outline" className="text-[11px] border-amber-200 text-amber-700 bg-amber-50">
                     Target: &lt;5.7%
                   </Badge>
                 </div>
@@ -1156,7 +1156,7 @@ export default function LifestylePlan() {
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4 text-cyan-600" /> Renal Function & Electrolytes
                   </span>
-                  <Badge variant="outline" className="text-[10px] border-cyan-200 text-cyan-700 bg-cyan-50">
+                  <Badge variant="outline" className="text-[11px] border-cyan-200 text-cyan-700 bg-cyan-50">
                     Safe Filtration
                   </Badge>
                 </div>
@@ -1174,7 +1174,7 @@ export default function LifestylePlan() {
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <Zap className="h-4 w-4 text-purple-600" /> Orthopedic & Joint Integrity
                   </span>
-                  <Badge variant="outline" className="text-[10px] border-purple-200 text-purple-700 bg-purple-50">
+                  <Badge variant="outline" className="text-[11px] border-purple-200 text-purple-700 bg-purple-50">
                     BMI: {calculatedBmi || "24.5"}
                   </Badge>
                 </div>
@@ -1200,7 +1200,7 @@ export default function LifestylePlan() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5 text-lime-600" />
+                  <ShoppingCart className="h-5 w-5 text-blue-600" />
                   Weekly Prescription Grocery List
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1229,7 +1229,7 @@ export default function LifestylePlan() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {groceryGroups.map((group) => (
                 <div key={group.category} className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-3">
-                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+                  <h4 className="text-xs tabular-nums font-bold uppercase tracking-wider text-slate-700">
                     {group.category}
                   </h4>
                   <div className="space-y-2">
@@ -1240,11 +1240,11 @@ export default function LifestylePlan() {
                           key={item.name}
                           onClick={() => toggleGroceryItem(item.name)}
                           className={`flex items-center justify-between p-2 rounded-xl text-xs cursor-pointer transition-all ${
-                            isChecked ? "bg-lime-50 text-slate-400 line-through" : "bg-white text-slate-800 hover:border-lime-300 border border-slate-100"
+                            isChecked ? "bg-blue-50 text-slate-500 line-through" : "bg-white text-slate-800 hover:border-blue-300 border border-slate-100"
                           }`}
                         >
                           <span>{item.name}</span>
-                          <span className="text-[10px] font-mono text-slate-400">{item.amount}</span>
+                          <span className="text-[11px] tabular-nums text-slate-500">{item.amount}</span>
                         </div>
                       );
                     })}
@@ -1288,7 +1288,7 @@ export default function LifestylePlan() {
                   >
                     {msg.text}
                   </div>
-                  <span className="text-[9px] font-mono text-slate-400 mt-1 px-1">{msg.time}</span>
+                  <span className="text-[11px] tabular-nums text-slate-500 mt-1 px-1">{msg.time}</span>
                 </div>
               ))}
             </div>
@@ -1332,7 +1332,7 @@ export default function LifestylePlan() {
       {/* MODAL: ADJUST GOALS & METABOLIC SETTINGS */}
       {/* ========================================================================= */}
       <Dialog open={isCustomizeOpen} onOpenChange={setIsCustomizeOpen}>
-        <DialogContent className="sm:max-w-[550px] bg-white text-slate-900 rounded-[28px] p-6 border-slate-100 shadow-2xl">
+        <DialogContent className="pt-form sm:max-w-[550px] bg-white text-slate-900 rounded-[20px] p-6 border-slate-100 shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Customize Lifestyle & Metabolic Targets</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
@@ -1432,7 +1432,7 @@ export default function LifestylePlan() {
       {/* MODAL: SWAP MEAL DIALOG */}
       {/* ========================================================================= */}
       <Dialog open={isSwapModalOpen} onOpenChange={setIsSwapModalOpen}>
-        <DialogContent className="sm:max-w-[550px] bg-white text-slate-900 rounded-[28px] p-6 border-slate-100 shadow-2xl">
+        <DialogContent className="pt-form sm:max-w-[550px] bg-white text-slate-900 rounded-[20px] p-6 border-slate-100 shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Swap Meal Alternative</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
@@ -1444,12 +1444,12 @@ export default function LifestylePlan() {
             {swapAlternatives.map((alt) => (
               <div
                 key={alt.id}
-                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-lime-50/50 border border-slate-100 flex items-center justify-between transition-all"
+                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/50 border border-slate-100 flex items-center justify-between transition-all"
               >
                 <div>
                   <h5 className="text-xs font-bold text-slate-900">{alt.title}</h5>
                   <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 mt-1">
-                    <span className="text-lime-700">{alt.calories} kcal</span>
+                    <span className="text-blue-700">{alt.calories} kcal</span>
                     <span>•</span>
                     <span>C {alt.carbs}g</span>
                     <span>•</span>
@@ -1460,7 +1460,7 @@ export default function LifestylePlan() {
                 </div>
                 <Button
                   onClick={() => handleApplyMealSwap(alt)}
-                  className="h-8 px-3 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 text-xs font-bold"
+                  className="h-8 px-3 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-bold"
                 >
                   Select
                 </Button>
@@ -1484,7 +1484,7 @@ export default function LifestylePlan() {
       {/* MODAL: LOG FOOD / SEARCH */}
       {/* ========================================================================= */}
       <Dialog open={isAddFoodOpen} onOpenChange={setIsAddFoodOpen}>
-        <DialogContent className="sm:max-w-[550px] bg-white text-slate-900 rounded-[28px] p-6 border-slate-100 shadow-2xl">
+        <DialogContent className="pt-form sm:max-w-[550px] bg-white text-slate-900 rounded-[20px] p-6 border-slate-100 shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Log Food Entry</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
@@ -1497,7 +1497,7 @@ export default function LifestylePlan() {
               <>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                     <Input
                       placeholder="Search food database..."
                       value={foodSearchQuery}
@@ -1519,15 +1519,15 @@ export default function LifestylePlan() {
                     <div
                       key={food.id}
                       onClick={() => handleLogFood(food)}
-                      className="p-3 rounded-xl bg-slate-50 hover:bg-lime-50/60 border border-slate-100 flex items-center justify-between cursor-pointer transition-all"
+                      className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-100 flex items-center justify-between cursor-pointer transition-all"
                     >
                       <div>
                         <p className="text-xs font-bold text-slate-900">{food.name}</p>
-                        <p className="text-[11px] text-slate-400">{food.servingSize} • {food.category}</p>
+                        <p className="text-[11px] text-slate-500">{food.servingSize} • {food.category}</p>
                       </div>
-                      <div className="text-right font-mono">
-                        <p className="text-xs font-bold text-lime-700">{food.calories} kcal</p>
-                        <p className="text-[10px] text-slate-400">P:{food.protein}g C:{food.carbs}g</p>
+                      <div className="text-right tabular-nums">
+                        <p className="text-xs font-bold text-blue-700">{food.calories} kcal</p>
+                        <p className="text-[11px] text-slate-500">P:{food.protein}g C:{food.carbs}g</p>
                       </div>
                     </div>
                   ))}
@@ -1602,7 +1602,7 @@ export default function LifestylePlan() {
                 </Button>
                 <Button
                   onClick={handleLogCustomFood}
-                  className="h-10 text-xs rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold"
+                  className="h-10 text-xs rounded-xl bg-primary hover:bg-blue-700 text-white font-bold"
                 >
                   Log Custom Food
                 </Button>

@@ -493,8 +493,8 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
 
   return (
     <div
-      className={`flex w-full bg-[#f6f8f5] text-slate-800 overflow-hidden font-sans selection:bg-lime-500/20 selection:text-lime-900 relative ${
-        embedded ? "h-[calc(100vh-10rem)] min-h-[480px] max-h-[700px] rounded-[28px] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)]" : "h-full"
+      className={`flex w-full bg-[#f5f8fe] text-slate-800 overflow-hidden font-sans selection:bg-blue-500/20 selection:text-blue-900 relative ${
+        embedded ? "h-[calc(100vh-10rem)] min-h-[480px] max-h-[700px] rounded-[20px] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)]" : "h-full"
       }`}
     >
       {/* Retractable Chat Session Sidebar */}
@@ -512,7 +512,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
       />
 
       {/* Main Conversation Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-[#f6f8f5]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-[#f5f8fe]">
         {/* Top Header */}
         <header className="h-14 shrink-0 border-b border-slate-100 bg-white px-4 sm:px-6 flex items-center justify-between z-20">
           <div className="flex items-center gap-2.5 sm:gap-3 overflow-hidden">
@@ -527,21 +527,21 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
               }
               className="flex items-center gap-2 px-2.5 py-1.5 -ml-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 transition-all group active:scale-95 cursor-pointer shadow-xs"
             >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-lime-500/15 group-hover:bg-lime-500/25 text-lime-700 transition-all">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 group-hover:bg-blue-500/25 text-blue-700 transition-all">
                 {isSidebarOpen ? (
-                  <PanelLeftClose className="h-4 w-4 text-lime-700 group-hover:scale-110 transition-transform" />
+                  <PanelLeftClose className="h-4 w-4 text-blue-700 group-hover:scale-110 transition-transform" />
                 ) : (
-                  <PanelLeft className="h-4 w-4 text-lime-700 group-hover:scale-110 transition-transform" />
+                  <PanelLeft className="h-4 w-4 text-blue-700 group-hover:scale-110 transition-transform" />
                 )}
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-1.5 select-none font-['Manrope']">
+              <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-1.5 select-none">
                 Synapse Dietitian
               </span>
             </button>
 
             {/* Nutrition Focus Pill */}
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold text-lime-800 bg-lime-50 border border-lime-200 shrink-0">
-              <Apple className="h-3 w-3 text-lime-600" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 shrink-0">
+              <Apple className="h-3 w-3 text-blue-600" />
               Evidence-Based Nutrition
             </span>
           </div>
@@ -588,9 +588,9 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
               </div>
 
               {/* Bold Title */}
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-900 mb-1 font-['Manrope']">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-900 mb-1">
                 Your smart AI dietitian
-                <span className="block text-lime-700 font-semibold mt-0.5">
+                <span className="block text-blue-700 font-semibold mt-0.5">
                   for personalized nutrition & meal plans
                 </span>
               </h1>
@@ -607,7 +607,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                     key={idx}
                     onClick={() => void handleSendMessage(pill.query)}
                     disabled={sending}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-lime-50/60 border border-slate-200/80 hover:border-lime-300 text-[11px] sm:text-xs font-semibold text-slate-800 transition-all shadow-xs hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50/60 border border-slate-200/80 hover:border-blue-300 text-[11px] sm:text-xs font-semibold text-slate-800 transition-all shadow-xs hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                   >
                     <span className="text-sm sm:text-base">{pill.emoji}</span>
                     <span>{pill.text}</span>
@@ -625,15 +625,15 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                   {item.sender === "user" ? (
                     /* User Message Bubble */
                     <div className="flex justify-end items-start gap-3">
-                      <div className="max-w-[85%] sm:max-w-xl bg-lime-500 text-slate-950 rounded-2xl rounded-tr-none px-4 py-3 text-sm font-medium shadow-sm">
+                      <div className="max-w-[85%] sm:max-w-xl bg-primary text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm font-medium shadow-sm">
                         <p className="whitespace-pre-wrap leading-relaxed">{item.text}</p>
                       </div>
                     </div>
                   ) : (
                     /* AI Dietitian Response Card */
                     <div className="flex justify-start items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 shadow-sm mt-1">
-                        <Bot className="h-5 w-5 text-lime-700" />
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 shadow-sm mt-1">
+                        <Bot className="h-5 w-5 text-blue-700" />
                       </div>
 
                       <div className="max-w-[92%] sm:max-w-2xl w-full space-y-2">
@@ -644,7 +644,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                             Clinical Nutrition Guidance
                           </span>
 
-                          <span className="text-[11px] text-slate-400 ml-auto">
+                          <span className="text-[11px] text-slate-500 ml-auto">
                             {new Date(item.createdAt).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -657,7 +657,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                             <FormattedMarkdown content={item.text} />
 
                           {/* Actions (Copy) */}
-                          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 text-xs text-slate-400">
+                          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 text-xs text-slate-500">
                             <button
                               onClick={() => handleCopy(item.text, item.id)}
                               className="flex items-center gap-1 hover:text-slate-800 transition-colors px-2 py-1 rounded-lg hover:bg-slate-50"
@@ -685,11 +685,11 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
               {/* Sending Skeleton */}
               {sending && (
                 <div className="flex justify-start items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 animate-pulse">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 animate-pulse">
                     <Sparkles className="h-5 w-5" />
                   </div>
-                  <div className="max-w-xl w-full bg-white border border-lime-200 rounded-2xl p-4 text-sm text-slate-700 space-y-2 shadow-sm">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-lime-700">
+                  <div className="max-w-xl w-full bg-white border border-blue-200 rounded-2xl p-4 text-sm text-slate-700 space-y-2 shadow-sm">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-blue-700">
                       <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                       Formulating personalized meal recommendations & macros...
                     </div>
@@ -705,7 +705,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
 
           {/* Bottom Floating Input Bar */}
           <div className="w-full max-w-3xl mx-auto pt-1 sm:pt-1.5 pb-0.5 shrink-0">
-            <div className="rounded-[20px] sm:rounded-[24px] bg-white border border-slate-200 hover:border-slate-300 focus-within:border-lime-500 focus-within:ring-2 focus-within:ring-lime-500/20 shadow-md p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 transition-all">
+            <div className="rounded-[20px] sm:rounded-[20px] bg-white border border-slate-200 hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 shadow-md p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 transition-all">
               {/* Left 1: Quick Actions / Attachment Tool Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -718,7 +718,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-64 bg-white border border-slate-100 text-slate-800 shadow-xl rounded-2xl p-2 z-50">
-                  <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 py-1">
+                  <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2 py-1">
                     Quick Nutrition Tools
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-slate-100 my-1" />
@@ -730,7 +730,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                     }
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-800 hover:bg-slate-50 cursor-pointer font-medium"
                   >
-                    <Scale className="h-4 w-4 text-lime-600" />
+                    <Scale className="h-4 w-4 text-blue-600" />
                     <span>Calculate My Macro Split</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -794,7 +794,7 @@ export default function PatientDietChat({ embedded = false, initialPrompt = "" }
                 type="button"
                 onClick={() => void handleSendMessage()}
                 disabled={sending || !inputQuery.trim()}
-                className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 hover:scale-105 cursor-pointer"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-primary hover:bg-blue-700 text-white shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 hover:scale-105 cursor-pointer"
               >
                 <Send className="h-4 w-4 stroke-[2.5]" />
               </button>

@@ -367,9 +367,9 @@ export function BodyInsightPanel({
     : null;
 
   return (
-    <div className="rounded-[24px] border border-slate-100 bg-white p-4 sm:p-5 shadow-sm">
+    <div className="rounded-[20px] border border-slate-100 bg-white p-4 sm:p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Body Insight Panel</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Body Insight Panel</h3>
         {!hasAbnormal ? <span className="text-xs font-semibold text-emerald-600">Within normal range</span> : null}
       </div>
 
@@ -426,9 +426,9 @@ export function BodyInsightPanel({
                   if (nodes.length === 0) return;
 
                   nodes[0].scrollIntoView({ behavior: "smooth", block: "center" });
-                  nodes.forEach((node) => node.classList.add("ring-2", "ring-lime-500"));
+                  nodes.forEach((node) => node.classList.add("ring-2", "ring-blue-500"));
                   setTimeout(() => {
-                    nodes.forEach((node) => node.classList.remove("ring-2", "ring-lime-500"));
+                    nodes.forEach((node) => node.classList.remove("ring-2", "ring-blue-500"));
                   }, 1100);
                 }}
               >
@@ -441,7 +441,7 @@ export function BodyInsightPanel({
         {activeRegion && activeRegionShape && activeRegionMetrics ? (
           <div className="absolute left-1/2 top-2 z-20 w-[260px] -translate-x-1/2 rounded-2xl border border-slate-100 bg-white p-3 text-left shadow-xl">
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">{activeRegionShape.label}</p>
+              <p className="text-xs uppercase tracking-wider font-semibold text-slate-500">{activeRegionShape.label}</p>
               {activeRegionMetrics.abnormal.length > 0 ? (
                 activeRegionMetrics.abnormal.map((metric) => (
                   <div

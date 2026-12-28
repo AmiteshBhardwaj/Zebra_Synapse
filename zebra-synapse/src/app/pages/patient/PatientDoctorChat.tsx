@@ -35,6 +35,7 @@ import {
 } from "../../../lib/doctorPatientChat";
 import {
   PatientPortalPage,
+  portalPrimaryButtonClass,
 } from "../../components/patient/PortalTheme";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
@@ -347,59 +348,35 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
 
   const bodyContent = (
     <div className="w-full">
-      {/* Executive Header Bar matching Teleconsult Hub Theme (Omitted if embedded) */}
       {!embedded && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-100 mb-6">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eef8e8] text-[#4d8629] border border-[#d2ecb8] shadow-sm">
-            <MessageSquare className="h-6 w-6 stroke-[2.2]" />
-          </div>
+        <header className="pt-heading mb-6">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-['Manrope']">
-                Doctor Chat Hub
-              </h1>
-              <span className="rounded-full border border-[#d2ecb8] bg-[#eef8e8] px-2.5 py-0.5 text-[10px] font-bold text-[#4d8629] uppercase tracking-wider">
-                Direct Messaging
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
-              Message your linked care physicians, teleconsultation specialists, or request chat access.
-            </p>
+            <h1>Messages</h1>
+            <p>Chat with your care team or request access to a new conversation.</p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={() => navigate("/patient/teleconsult")}
-            className="h-10 px-5 rounded-2xl bg-[#84cc16] hover:bg-[#73b512] text-white font-bold text-xs shadow-sm hover:shadow-md hover:shadow-lime-500/20 flex items-center gap-2 cursor-pointer transition-all"
-          >
-            <Video className="h-4 w-4" />
-            <span>Join Teleconsult</span>
+          <Button className={portalPrimaryButtonClass} onClick={() => navigate("/patient/teleconsult")}>
+            <Video /> Video consultation
           </Button>
-        </div>
-      </div>
-    )}
-
-      {/* Main Chat Layout Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-210px)] min-h-[560px]">
+        </header>
+      )}
+      <div className="pt-messages">
         {/* Left Column: Doctor Selection Sidebar (4 Cols) */}
-        <div className="lg:col-span-4 flex flex-col rounded-[26px] bg-white border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden h-full">
+        <div className="pt-roster">
           {/* Roster Header & Search */}
           <div className="p-3.5 border-b border-slate-100 bg-slate-50/70 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 font-['Manrope']">
-                Doctors Roster ({filteredDoctors.length})
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Doctors ({filteredDoctors.length})
               </h3>
             </div>
 
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search doctor or specialty…"
-                className="pl-9 h-8 rounded-xl border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus-visible:border-lime-500 focus-visible:ring-lime-500/20"
+                className="pl-9 h-8 rounded-xl border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
               />
             </div>
 
@@ -441,12 +418,12 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
           {/* Doctor Roster List */}
           <div className="flex-1 overflow-y-auto p-2.5 space-y-2 [scrollbar-width:none]">
             {loadingDoctors ? (
-              <div className="flex flex-col items-center justify-center h-48 text-slate-400 text-xs gap-2">
-                <Activity className="h-5 w-5 animate-spin text-[#84cc16]" />
+              <div className="flex flex-col items-center justify-center h-48 text-slate-500 text-xs gap-2">
+                <Activity className="h-5 w-5 animate-spin text-primary" />
                 <span>Loading clinical doctors roster…</span>
               </div>
             ) : filteredDoctors.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400 space-y-1">
+              <div className="p-6 text-center text-xs text-slate-500 space-y-1">
                 <p className="font-semibold text-slate-600">No doctors match your filter</p>
                 <p>Try searching another keyword or switching tabs.</p>
               </div>
@@ -472,7 +449,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                     onClick={() => setSelectedDoctorId(doc.id)}
                     className={`w-full p-3 rounded-2xl flex items-center gap-3 transition-all text-left cursor-pointer ${
                       isSelected
-                        ? "bg-[#84cc16] text-white shadow-md shadow-lime-500/20"
+                        ? "bg-primary text-white shadow-md shadow-blue-500/20"
                         : "bg-slate-50/80 hover:bg-slate-100 text-slate-800 border border-slate-100"
                     }`}
                   >
@@ -480,7 +457,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                       className={`h-11 w-11 rounded-2xl shrink-0 flex items-center justify-center font-bold text-xs ${
                         isSelected
                           ? "bg-white/20 text-white ring-2 ring-white/40"
-                          : "bg-[#eef8e8] text-[#4d8629] border border-[#d2ecb8]"
+                          : "bg-[#edf3ff] text-primary border border-[#cfe0ff]"
                       }`}
                     >
                       {initials || "DR"}
@@ -499,7 +476,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
 
                       <p
                         className={`text-[11px] truncate mt-0.5 ${
-                          isSelected ? "text-lime-100 font-medium" : "text-slate-500"
+                          isSelected ? "text-blue-100 font-medium" : "text-slate-500"
                         }`}
                       >
                         {doc.specialty}
@@ -509,7 +486,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                       <div className="mt-1.5 flex items-center gap-1">
                         {isLinked && (
                           <span
-                            className={`text-[9px] font-bold px-2 py-0.2 rounded-md ${
+                            className={`text-[11px] font-bold px-2 py-0.2 rounded-md ${
                               isSelected
                                 ? "bg-white/25 text-white"
                                 : "bg-emerald-100 text-emerald-800 border border-emerald-200"
@@ -520,10 +497,10 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                         )}
                         {isTeleconsult && (
                           <span
-                            className={`text-[9px] font-bold px-2 py-0.2 rounded-md ${
+                            className={`text-[11px] font-bold px-2 py-0.2 rounded-md ${
                               isSelected
                                 ? "bg-white/25 text-white"
-                                : "bg-sky-100 text-sky-800 border border-sky-200"
+                                : "bg-blue-100 text-blue-800 border border-blue-200"
                             }`}
                           >
                             Teleconsult History
@@ -531,7 +508,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                         )}
                         {!isLinked && !isTeleconsult && reqStatus === "pending" && (
                           <span
-                            className={`text-[9px] font-bold px-2 py-0.2 rounded-md ${
+                            className={`text-[11px] font-bold px-2 py-0.2 rounded-md ${
                               isSelected
                                 ? "bg-white/25 text-white"
                                 : "bg-amber-100 text-amber-800 border border-amber-200"
@@ -542,10 +519,10 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                         )}
                         {!isLinked && !isTeleconsult && reqStatus === "accepted" && (
                           <span
-                            className={`text-[9px] font-bold px-2 py-0.2 rounded-md ${
+                            className={`text-[11px] font-bold px-2 py-0.2 rounded-md ${
                               isSelected
                                 ? "bg-white/25 text-white"
-                                : "bg-lime-100 text-lime-800 border border-lime-200"
+                                : "bg-blue-100 text-blue-800 border border-blue-200"
                             }`}
                           >
                             Accepted
@@ -553,13 +530,13 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                         )}
                         {!isLinked && !isTeleconsult && reqStatus === "none" && (
                           <span
-                            className={`text-[9px] font-bold px-2 py-0.2 rounded-md ${
+                            className={`text-[11px] font-bold px-2 py-0.2 rounded-md ${
                               isSelected
                                 ? "bg-white/25 text-white"
                                 : "bg-slate-200 text-slate-700"
                             }`}
                           >
-                            Request Chat Option
+                            Request access
                           </span>
                         )}
                       </div>
@@ -567,7 +544,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
 
                     <ChevronRight
                       className={`h-4 w-4 shrink-0 ${
-                        isSelected ? "text-white" : "text-slate-400"
+                        isSelected ? "text-white" : "text-slate-500"
                       }`}
                     />
                   </button>
@@ -578,9 +555,9 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
         </div>
 
         {/* Right Column: Chat Stream & Request Access Panel (8 Cols) */}
-        <div className="lg:col-span-8 flex flex-col rounded-[26px] bg-white border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden h-full">
+        <div className="pt-conversation">
           {!activeDoctor ? (
-            <div className="flex flex-col items-center justify-center h-full text-slate-400 text-xs p-6 text-center">
+            <div className="flex flex-col items-center justify-center h-full text-slate-500 text-xs p-6 text-center">
               <Stethoscope className="h-10 w-10 text-slate-300 mb-2" />
               <p className="font-semibold text-slate-600">No Doctor Selected</p>
               <p>Select a doctor from the roster to start messaging.</p>
@@ -588,35 +565,35 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
           ) : (
             <>
               {/* Active Doctor Header */}
-              <div className="p-4 border-b border-slate-100 bg-white flex items-center justify-between gap-3 shrink-0">
+              <div className="p-4 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-2xl bg-[#eef8e8] text-[#4d8629] border border-[#d2ecb8] flex items-center justify-center font-bold text-xs shadow-sm">
+                  <div className="h-10 w-10 rounded-2xl bg-[#edf3ff] text-primary border border-[#cfe0ff] flex items-center justify-center font-bold text-xs shadow-sm">
                     <Stethoscope className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-sm sm:text-base font-bold text-slate-900 font-['Manrope']">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-sm sm:text-base font-bold text-slate-900">
                         {activeDoctor.name}
                       </h2>
 
                       {activeDoctor.relationshipType === "linked" && (
-                        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-semibold py-0 px-2">
+                        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px] font-semibold py-0 px-2">
                           Linked Physician
                         </Badge>
                       )}
                       {activeDoctor.relationshipType === "teleconsult" && (
-                        <Badge className="bg-sky-50 text-sky-700 border-sky-200 text-[10px] font-semibold py-0 px-2">
+                        <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[11px] font-semibold py-0 px-2">
                           Teleconsult History
                         </Badge>
                       )}
                       {currentReqStatus === "pending" && (
-                        <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] font-semibold py-0 px-2 flex items-center gap-1">
+                        <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[11px] font-semibold py-0 px-2 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           Request Pending Acceptance
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-slate-400 font-medium">{activeDoctor.specialty}</p>
+                    <p className="text-xs text-slate-500 font-medium">{activeDoctor.specialty}</p>
                   </div>
                 </div>
 
@@ -629,8 +606,8 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                     }
                     className="h-8 rounded-xl border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
                   >
-                    <Calendar className="h-3.5 w-3.5 text-[#84cc16] mr-1" />
-                    Book Appt
+                    <Calendar className="h-3.5 w-3.5 text-primary mr-1" />
+                    Book visit
                   </Button>
                   <Button
                     variant="outline"
@@ -648,12 +625,12 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
               {/* If Chat is Not Unlocked, show Request or Pending Acceptance Card */}
               {!isChatUnlocked ? (
                 currentReqStatus === "pending" ? (
-                  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#f6f8f5] space-y-4">
+                  <div className="flex-1 flex flex-col items-center justify-center p-5 text-center bg-[#f5f8fe] space-y-4">
                     <div className="h-16 w-16 rounded-3xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shadow-sm">
                       <Clock className="h-8 w-8 stroke-[1.8] animate-pulse" />
                     </div>
                     <div className="max-w-md space-y-1.5">
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 font-['Manrope']">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900">
                         Chat Access Request Pending
                       </h3>
                       <p className="text-xs text-slate-500 leading-relaxed">
@@ -665,12 +642,12 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                     </span>
                   </div>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#f6f8f5] space-y-4">
-                    <div className="h-16 w-16 rounded-3xl bg-[#eef8e8] border border-[#d2ecb8] text-[#4d8629] flex items-center justify-center shadow-sm">
+                  <div className="flex-1 flex flex-col items-center justify-center p-5 text-center bg-[#f5f8fe] space-y-4">
+                    <div className="h-16 w-16 rounded-3xl bg-[#edf3ff] border border-[#cfe0ff] text-primary flex items-center justify-center shadow-sm">
                       <UserPlus className="h-8 w-8 stroke-[1.8]" />
                     </div>
                     <div className="max-w-md space-y-1.5">
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 font-['Manrope']">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900">
                         Request Chat Access with {activeDoctor.name}
                       </h3>
                       <p className="text-xs text-slate-500 leading-relaxed">
@@ -681,7 +658,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                     <Button
                       onClick={() => void handleRequestChatAccess()}
                       disabled={sending}
-                      className="h-11 px-6 rounded-2xl bg-[#84cc16] hover:bg-[#73b512] text-white font-bold text-xs shadow-md flex items-center gap-2 cursor-pointer transition-all"
+                      className="h-11 px-6 rounded-2xl bg-primary hover:bg-[#1744cf] text-white font-bold text-xs shadow-md flex items-center gap-2 cursor-pointer transition-all"
                     >
                       <UserPlus className="h-4 w-4" />
                       <span>Send Chat Request</span>
@@ -692,44 +669,44 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                 <>
                   {/* Quick Response Suggestion Chips */}
                   <div className="p-2.5 border-b border-slate-100 bg-slate-50/60 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] shrink-0">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0 ml-1">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0 ml-1">
                       Quick Prompts:
                     </span>
                     <button
                       onClick={() => sendQuickChip("Sharing my latest lab report results for your review.")}
-                      className="text-[11px] font-medium bg-white hover:bg-lime-50 text-slate-700 hover:text-lime-800 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs whitespace-nowrap transition-colors cursor-pointer"
+                      className="text-[11px] font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-800 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs whitespace-nowrap transition-colors cursor-pointer"
                     >
                       📄 Share Lab Report
                     </button>
                     <button
                       onClick={() => sendQuickChip("I have a question about my current prescription dosage.")}
-                      className="text-[11px] font-medium bg-white hover:bg-lime-50 text-slate-700 hover:text-lime-800 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs whitespace-nowrap transition-colors cursor-pointer"
+                      className="text-[11px] font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-800 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs whitespace-nowrap transition-colors cursor-pointer"
                     >
                       💊 Prescription Query
                     </button>
                     <button
                       onClick={() => sendQuickChip("Requesting a teleconsultation follow-up slot.")}
-                      className="text-[11px] font-medium bg-white hover:bg-lime-50 text-slate-700 hover:text-lime-800 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs whitespace-nowrap transition-colors cursor-pointer"
+                      className="text-[11px] font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-800 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs whitespace-nowrap transition-colors cursor-pointer"
                     >
                       📅 Request Follow-up
                     </button>
                   </div>
 
                   {/* Messages Feed Area */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f6f8f5]">
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f5f8fe]">
                     {loading ? (
-                      <div className="flex flex-col items-center justify-center h-full text-slate-400 text-xs gap-2">
-                        <Activity className="h-5 w-5 animate-spin text-[#84cc16]" />
+                      <div className="flex flex-col items-center justify-center h-full text-slate-500 text-xs gap-2">
+                        <Activity className="h-5 w-5 animate-spin text-primary" />
                         <span>Loading secure clinical messages…</span>
                       </div>
                     ) : messages.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
-                        <div className="h-12 w-12 rounded-2xl bg-[#eef8e8] text-[#4d8629] flex items-center justify-center">
+                        <div className="h-12 w-12 rounded-2xl bg-[#edf3ff] text-primary flex items-center justify-center">
                           <MessageSquare className="h-6 w-6 stroke-[2]" />
                         </div>
                         <div>
-                          <h4 className="text-sm font-bold text-slate-800 font-['Manrope']">Start Conversation</h4>
-                          <p className="text-xs text-slate-400 max-w-sm mt-1 leading-relaxed">
+                          <h4 className="text-sm font-bold text-slate-800">Start Conversation</h4>
+                          <p className="text-xs text-slate-500 max-w-sm mt-1 leading-relaxed">
                             Send a message to {activeDoctor.name} regarding medical questions, prescription advice, or health follow-ups.
                           </p>
                         </div>
@@ -755,7 +732,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                             }`}
                           >
                             {!isPatientSender && (
-                              <div className="h-8 w-8 rounded-xl bg-[#eef8e8] border border-[#d2ecb8] text-[#4d8629] flex items-center justify-center text-[10px] font-bold shrink-0 shadow-2xs">
+                              <div className="h-8 w-8 rounded-xl bg-[#edf3ff] border border-[#cfe0ff] text-primary flex items-center justify-center text-[11px] font-bold shrink-0 shadow-2xs">
                                 DR
                               </div>
                             )}
@@ -764,29 +741,29 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                               <div className="max-w-[85%] rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 p-4 text-xs sm:text-sm space-y-3 shadow-sm text-slate-800">
                                 <div className="flex items-center justify-between border-b border-indigo-100 pb-2.5">
                                   <div className="flex items-center gap-2">
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#3E36B0] text-white shadow-xs">
+                                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
                                       <FileText className="h-3.5 w-3.5" />
                                     </span>
                                     <div>
-                                      <span className="font-extrabold text-[#3E36B0] text-xs font-['Manrope'] block">
+                                      <span className="font-bold text-primary text-xs block">
                                         Teleconsultation Clinical Note
                                       </span>
-                                      <span className="text-[10px] text-slate-400 font-medium">
+                                      <span className="text-[11px] text-slate-500 font-medium">
                                         Official Doctor Encounter Record
                                       </span>
                                     </div>
                                   </div>
-                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                                     <ShieldCheck className="w-3 h-3 text-emerald-600" />
                                     <span>Delivered</span>
                                   </span>
                                 </div>
 
-                                <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 leading-relaxed whitespace-pre-wrap font-mono text-xs text-slate-900 shadow-2xs">
+                                <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 leading-relaxed whitespace-pre-wrap tabular-nums text-xs text-slate-900 shadow-2xs">
                                   {msg.content}
                                 </div>
 
-                                <div className="flex items-center justify-between pt-0.5 text-[10px] text-slate-400 font-mono">
+                                <div className="flex items-center justify-between pt-0.5 text-[11px] text-slate-500 tabular-nums">
                                   <span className="text-indigo-950/70 font-semibold font-sans">
                                     {activeDoctor.name} • Teleconsultation Record
                                   </span>
@@ -797,20 +774,20 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                               <div
                                 className={`max-w-[78%] p-3.5 rounded-2xl text-xs sm:text-sm space-y-1.5 shadow-sm ${
                                   isPatientSender
-                                    ? "bg-[#84cc16] text-white rounded-br-none"
+                                    ? "bg-primary text-white rounded-br-none"
                                     : "bg-white border border-slate-100 text-slate-800 rounded-bl-none"
                                 }`}
                               >
                                 <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
 
                                 <div
-                                  className={`flex items-center justify-end gap-1 text-[10px] font-mono ${
-                                    isPatientSender ? "text-lime-100" : "text-slate-400"
+                                  className={`flex items-center justify-end gap-1 text-[11px] tabular-nums ${
+                                    isPatientSender ? "text-blue-100" : "text-slate-500"
                                   }`}
                                 >
                                   <span>{formattedTime}</span>
                                   {isPatientSender && (
-                                    <CheckCheck className={`h-3 w-3 ${msg.is_read ? "text-lime-200" : "text-white/60"}`} />
+                                    <CheckCheck className={`h-3 w-3 ${msg.is_read ? "text-blue-200" : "text-white/60"}`} />
                                   )}
                                 </div>
                               </div>
@@ -830,13 +807,13 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                       onChange={(e) => setInputContent(e.target.value)}
                       onKeyDown={handleKeyDown}
                       placeholder={`Message ${activeDoctor.name}… (Press Enter to send)`}
-                      className="flex-1 resize-none bg-slate-50 border border-slate-200 focus:border-[#84cc16] focus:bg-white focus:outline-none rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-all max-h-24"
+                      className="min-w-0 flex-1 resize-none bg-slate-50 border border-slate-200 focus:border-primary focus:bg-white focus:outline-none rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 transition-all max-h-24"
                     />
 
                     <Button
                       onClick={() => void handleSend()}
                       disabled={!inputContent.trim() || sending}
-                      className="h-10 px-4 rounded-xl bg-[#84cc16] hover:bg-[#73b512] text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all"
+                      className="h-10 px-4 rounded-xl bg-primary hover:bg-[#1744cf] text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all"
                     >
                       <span>Send</span>
                       <Send className="h-3.5 w-3.5" />
@@ -858,7 +835,7 @@ export default function PatientDoctorChat({ embedded = false }: PatientDoctorCha
                 <Trash2 className="h-6 w-6 stroke-[2]" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 font-['Manrope']">Delete Chat Conversation?</h3>
+                <h3 className="text-base font-bold text-slate-900">Delete Chat Conversation?</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   This will permanently remove all messages with <span className="font-semibold text-slate-800">{activeDoctor.name}</span>.
                 </p>

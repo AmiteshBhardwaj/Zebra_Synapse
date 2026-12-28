@@ -47,6 +47,10 @@ vi.mock("../lib/supabase", () => ({
     from: (table: string) => ({
       select: () => ({
         eq: () => ({
+          in: async (key: string, ids: string[]) => {
+            if (table !== "lab_report_queries" || key !== "patient_id") throw new Error("Unexpected query");
+            return { data: ids.map(patient_id => ({ patient_id })), error: null };
+          },
           order: vi.fn().mockResolvedValue({
             data: [
               {
@@ -117,6 +121,7 @@ describe("Doctor Portal Dashboard & Roster Suite", () => {
       expect(screen.getAllByText(/Dr\. Amelia Hart/i).length).toBeGreaterThan(0);
       expect(screen.getByText(/Visits for Today/i)).toBeInTheDocument();
       expect(screen.getByText(/Active Shift/i)).toBeInTheDocument();
+      expect(await screen.findByText(/Lab questions awaiting review · 1/)).toBeInTheDocument();
     });
   });
 

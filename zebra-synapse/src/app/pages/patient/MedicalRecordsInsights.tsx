@@ -47,6 +47,7 @@ import { getMetricAssessments, getMetricValueLabel } from "../../../lib/labInsig
 import { BIOMARKER_DEFINITIONS, getBiomarkerDefinition } from "../../../lib/biomarkerCatalog";
 import {
   PatientPageHero,
+  EmptyStateCard,
   PatientPortalPage,
   StatusPill,
   portalInsetClass,
@@ -297,77 +298,61 @@ export default function MedicalRecordsInsights() {
 
   return (
     <PatientPortalPage>
-      {/* 1. INITIAL EMPTY STATE SCREEN UNTIL A MEDICAL REPORT IS SELECTED */}
-      {selectedReportId === "none" || !availableReports.some((r) => r.id === selectedReportId) ? (
-        <div className="flex min-h-[70vh] flex-col items-center justify-center text-center px-4 py-12">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[24px] bg-lime-500/15 text-lime-600 shadow-sm">
-            <FileText className="h-9 w-9 stroke-[2.2]" />
+      <PatientPageHero
+        title="Medical records"
+        description="Review lab reports and update your results."
+        action={
+          <Button className={portalPrimaryButtonClass} onClick={() => navigate("/patient#upload")}>
+            <Plus /> Upload report
+          </Button>
+        }
+      />
+      {availableReports.length === 0 ? (
+        <EmptyStateCard icon={FileText} title="Your records start here"
+          description="Upload a lab report to see extracted results and track changes over time." />
+      ) : selectedReportId === "none" || !availableReports.some((r) => r.id === selectedReportId) ? (
+        <section className="pt-surface">
+          <h2>Choose a report</h2>
+          <div className="pt-record-list">
+            {availableReports.map(report => (
+              <button key={report.id} onClick={() => setSelectedReportId(report.id)}>
+                <FileText size={20} />
+                <span>{report.name}<small>{report.date}</small></span>
+                <span>Open</span>
+              </button>
+            ))}
           </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-2 font-['Manrope']">
-            {availableReports.length > 0 ? "Please choose a medical report" : "No medical reports uploaded yet"}
-          </h1>
-
-          <p className="max-w-md text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
-            {availableReports.length > 0
-              ? "Select a medical report from your records below to view extracted biomarker panels, trend movement, and record history."
-              : "You do not have any uploaded medical reports. Upload a lab report on the Home page to view extracted biomarker panels and trend movement."}
-          </p>
-
-          {availableReports.length > 0 ? (
-            <div className="w-full max-w-sm sm:max-w-md">
-              <Select value={selectedReportId} onValueChange={setSelectedReportId}>
-                <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-white px-4 text-xs sm:text-sm font-medium text-slate-800 shadow-sm hover:border-lime-400 focus:ring-2 focus:ring-lime-500/20 transition-all cursor-pointer">
-                  <SelectValue placeholder="Select a medical report..." />
-                </SelectTrigger>
-                <SelectContent className="border-slate-100 bg-white text-slate-800 shadow-xl rounded-2xl p-1.5">
-                  <SelectItem value="none" className="py-2.5 text-slate-400 cursor-pointer text-xs sm:text-sm">
-                    -- Select a Medical Report --
-                  </SelectItem>
-                  {availableReports.map((report) => (
-                    <SelectItem
-                      key={report.id}
-                      value={report.id}
-                      className="py-2.5 px-3 text-slate-800 font-medium focus:bg-lime-50 focus:text-lime-900 cursor-pointer rounded-xl text-xs sm:text-sm"
-                    >
-                      📄 {report.name} ({report.date})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-        </div>
+        </section>
       ) : (
         /* 2. FULL MEDICAL RECORDS WORKSPACE WHEN A REPORT IS SELECTED */
         <>
           {/* Top Report Selector Bar */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm mb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700">
+          <div className="pt-surface flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700">
                 <FileText className="h-4.5 w-4.5" />
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Active Medical Record</p>
+                <p className="text-xs tracking-wide font-semibold text-slate-500">Active Medical Record</p>
                 <p className="text-xs font-bold text-slate-900">
                   {availableReports.find((r) => r.id === selectedReportId)?.name ?? "Selected Record"}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 w-full sm:w-auto">
-              <div className="w-full sm:w-auto min-w-[240px]">
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto max-w-full">
+              <div className="w-full sm:w-60">
                 <Select value={selectedReportId} onValueChange={setSelectedReportId}>
-                  <SelectTrigger className="h-9 w-full rounded-xl border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-800 hover:border-lime-400 transition-all cursor-pointer">
+                  <SelectTrigger className="h-9 w-full rounded-xl border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-800 hover:border-blue-400 transition-all cursor-pointer">
                     <SelectValue placeholder="Change medical report..." />
                   </SelectTrigger>
                   <SelectContent className="border-slate-100 bg-white text-slate-800 shadow-xl rounded-xl p-1">
-                    <SelectItem value="none" className="py-2 text-slate-400 cursor-pointer text-xs">
+                    <SelectItem value="none" className="py-2 text-slate-500 cursor-pointer text-xs">
                       -- Clear Selection --
                     </SelectItem>
                     {availableReports.map((report) => (
-                      <SelectItem key={report.id} value={report.id} className="py-2 text-slate-800 text-xs cursor-pointer focus:bg-lime-50 focus:text-lime-900 rounded-lg">
-                        📄 {report.name} ({report.date})
+                      <SelectItem key={report.id} value={report.id} className="py-2 text-slate-800 text-xs cursor-pointer focus:bg-blue-50 focus:text-blue-900 rounded-lg">
+                        {report.name} ({report.date})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -375,7 +360,7 @@ export default function MedicalRecordsInsights() {
               </div>
 
               {selectedReportId !== "none" && (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     onClick={openEditModal}
                     variant="outline"
@@ -386,7 +371,7 @@ export default function MedicalRecordsInsights() {
                   </Button>
                   <Button
                     onClick={() => navigate(`/patient/ai-chat?reportId=${selectedReportId}`)}
-                    className="h-9 px-4 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="h-9 px-4 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
                   >
                     <Bot className="h-4 w-4" />
                     Ask AI About Report
@@ -400,7 +385,7 @@ export default function MedicalRecordsInsights() {
             <CardHeader>
               <CardTitle className="text-slate-900 text-base font-bold">Uploaded lab reports</CardTitle>
               <CardDescription className="text-slate-500 text-xs">
-                These files are stored for your account and feed the downstream record views.
+                View upload status and manage your files.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -408,12 +393,12 @@ export default function MedicalRecordsInsights() {
                 {uploads.map((test) => (
                   <div key={test.id} className="group relative rounded-2xl border border-slate-100 bg-slate-50/70 p-4 hover:border-slate-200 transition-all">
                     <div className="flex items-start gap-3.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 shadow-sm">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 shadow-sm">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold text-xs sm:text-sm text-slate-900">{test.original_filename}</p>
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-slate-500">
                           Uploaded {formatUploadedAt(test.created_at)}
                         </p>
                       </div>
@@ -469,11 +454,11 @@ export default function MedicalRecordsInsights() {
                 return (
                   <>
                     {/* Percentage badge */}
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-lime-200 bg-lime-50 shadow-sm">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-blue-200 bg-blue-50 shadow-sm">
                       {analyzingManual ? (
-                        <Loader2 className="h-6 w-6 text-lime-600 animate-spin" />
+                        <Loader2 className="h-6 w-6 text-blue-600 animate-spin" />
                       ) : (
-                        <span className="text-lg font-bold text-lime-700 tabular-nums">{progress.percent}%</span>
+                        <span className="text-lg font-bold text-blue-700 tabular-nums">{progress.percent}%</span>
                       )}
                     </div>
 
@@ -481,7 +466,7 @@ export default function MedicalRecordsInsights() {
                     <p className="text-base font-bold text-slate-900">
                       {analyzingManual ? "Extracting biomarker values…" : "Analysing your report…"}
                     </p>
-                    <p className="text-xs font-semibold tracking-wider text-lime-700 uppercase">
+                    <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
                       {analyzingManual ? "Client AI Extraction Active" : progress.stageLabel}
                     </p>
 
@@ -490,7 +475,7 @@ export default function MedicalRecordsInsights() {
                       <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100 border border-slate-200">
                         {/* Filled track */}
                         <div
-                          className="absolute inset-y-0 left-0 rounded-full bg-lime-500"
+                          className="absolute inset-y-0 left-0 rounded-full bg-blue-500"
                           style={{
                             width: `${analyzingManual ? 85 : progress.percent}%`,
                             transition: "width 700ms cubic-bezier(0.4,0,0.2,1)",
@@ -511,7 +496,7 @@ export default function MedicalRecordsInsights() {
                       <Button
                         onClick={() => void handleTriggerAnalysis(selectedUpload.id)}
                         disabled={analyzingManual}
-                        className="h-10 px-5 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
+                        className="h-10 px-5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
                       >
                         {analyzingManual ? (
                           <>
@@ -541,7 +526,7 @@ export default function MedicalRecordsInsights() {
                     <Button
                       onClick={() => void handleTriggerAnalysis(selectedUpload.id)}
                       disabled={analyzingManual}
-                      className="h-10 px-5 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
+                      className="h-10 px-5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
                     >
                       {analyzingManual ? (
                         <>
@@ -586,7 +571,7 @@ export default function MedicalRecordsInsights() {
                 </>
               ) : (
                 <>
-                  <FileText className="h-10 w-10 text-slate-400" />
+                  <FileText className="h-10 w-10 text-slate-500" />
                   <p className="text-base font-bold text-slate-900">No biomarker data found</p>
                   <p className="max-w-sm text-xs text-slate-500">
                     No structured lab panel was linked to this report yet.
@@ -596,7 +581,7 @@ export default function MedicalRecordsInsights() {
                       <Button
                         onClick={() => void handleTriggerAnalysis(selectedUpload.id)}
                         disabled={analyzingManual}
-                        className="h-10 px-5 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
+                        className="h-10 px-5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
                       >
                         <Sparkles className="h-4 w-4" />
                         Run AI Analysis Now
@@ -618,32 +603,32 @@ export default function MedicalRecordsInsights() {
 
           {metrics.length > 0 ? (
             <>
-              <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <MetricPriorityBars
                   metrics={metrics}
                   title="Biomarker priorities"
-                  description="Markers from this panel sorted by deviation severity so urgent readings stay clear."
+                  description="Results outside the reference range appear first."
                   limit={8}
                 />
                 <MetricStatusDonut
                   metrics={metrics}
                   title="Panel status distribution"
-                  description="High-level proportion of optimal, borderline, and out-of-range markers."
+                  description="See how many results fall in each range."
                 />
               </div>
 
               <MetricSparklineGrid
                 panels={panels}
-                title="Historical trend sparklines"
-                description="Movement across all structured reports currently available in your record history."
+                title="Changes over time"
+                description="Compare readings across your reports."
                 limit={6}
               />
 
               <Card className={portalPanelClass}>
                 <CardHeader>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <CardTitle className="text-slate-900 text-base font-bold">Comprehensive Biomarker Table</CardTitle>
+                      <CardTitle className="text-slate-900 text-base font-bold">All biomarkers</CardTitle>
                       <CardDescription className="text-slate-500 text-xs">
                         All structured values extracted or recorded for this report.
                       </CardDescription>
@@ -679,7 +664,7 @@ export default function MedicalRecordsInsights() {
                             <TableCell className={`${portalTableCellClass} tabular-nums text-slate-800 font-medium`}>
                               {getMetricValueLabel(metric)}
                             </TableCell>
-                            <TableCell className={`${portalTableCellClass} text-slate-400 text-xs`}>
+                            <TableCell className={`${portalTableCellClass} text-slate-500 text-xs`}>
                               {metric.range || "Standard clinical range"}
                             </TableCell>
                             <TableCell className={`${portalTableCellClass} text-right`}>
@@ -699,10 +684,10 @@ export default function MedicalRecordsInsights() {
 
       {/* Manual Biomarker Editor Dialog */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto border-slate-100 bg-white text-slate-800 shadow-2xl rounded-2xl p-6">
+        <DialogContent className="pt-form max-w-2xl max-h-[85vh] overflow-y-auto border-slate-100 bg-white text-slate-800 shadow-2xl rounded-2xl p-6">
           <DialogHeader>
             <DialogTitle className="text-slate-900 font-bold text-lg flex items-center gap-2">
-              <Edit3 className="h-5 w-5 text-lime-600" />
+              <Edit3 className="h-5 w-5 text-blue-600" />
               Review & Edit Biomarker Values
             </DialogTitle>
             <DialogDescription className="text-slate-500 text-xs">
@@ -722,7 +707,7 @@ export default function MedicalRecordsInsights() {
             </div>
 
             <div className="border-t border-slate-100 pt-4">
-              <p className="text-xs font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px] text-slate-400">
+              <p className="text-xs font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px] text-slate-500">
                 Primary Biomarker Values
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -734,7 +719,7 @@ export default function MedicalRecordsInsights() {
                     <div key={key} className="space-y-1">
                       <div className="flex items-center justify-between">
                         <Label className="text-xs font-semibold text-slate-700">{label}</Label>
-                        {unit && <span className="text-[10px] text-slate-400 font-medium">({unit})</span>}
+                        {unit && <span className="text-[11px] text-slate-500 font-medium">({unit})</span>}
                       </div>
                       <Input
                         type="number"
@@ -755,7 +740,7 @@ export default function MedicalRecordsInsights() {
             {/* Custom / additional biomarkers added */}
             {Object.keys(editBiomarkers).filter((k) => !COMMON_EDIT_KEYS.includes(k)).length > 0 && (
               <div className="border-t border-slate-100 pt-4">
-                <p className="text-xs font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px] text-slate-400">
+                <p className="text-xs font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px] text-slate-500">
                   Additional Biomarkers
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -769,7 +754,7 @@ export default function MedicalRecordsInsights() {
                         <div key={key} className="space-y-1">
                           <div className="flex items-center justify-between">
                             <Label className="text-xs font-semibold text-slate-700">{label}</Label>
-                            {unit && <span className="text-[10px] text-slate-400 font-medium">({unit})</span>}
+                            {unit && <span className="text-[11px] text-slate-500 font-medium">({unit})</span>}
                           </div>
                           <Input
                             type="number"
@@ -821,7 +806,7 @@ export default function MedicalRecordsInsights() {
             <Button
               onClick={() => void handleSaveManualBiomarkers()}
               disabled={savingManual}
-              className="h-9 px-5 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-1.5 shadow-sm cursor-pointer"
+              className="h-9 px-5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-1.5 shadow-sm cursor-pointer"
             >
               {savingManual ? (
                 <>
@@ -841,7 +826,7 @@ export default function MedicalRecordsInsights() {
 
       {/* Gemini API Key Configuration Dialog */}
       <Dialog open={isApiKeyModalOpen} onOpenChange={setIsApiKeyModalOpen}>
-        <DialogContent className="max-w-md border-slate-100 bg-white text-slate-800 shadow-2xl rounded-2xl p-6">
+        <DialogContent className="pt-form max-w-md border-slate-100 bg-white text-slate-800 shadow-2xl rounded-2xl p-6">
           <DialogHeader>
             <DialogTitle className="text-slate-900 font-bold text-base flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-amber-600" />
@@ -862,7 +847,7 @@ export default function MedicalRecordsInsights() {
                   size="sm"
                   onClick={handleTestKey}
                   disabled={testingKey || !apiKeyInput.trim()}
-                  className="h-6 px-2 text-[11px] font-semibold text-lime-700 hover:bg-lime-50 rounded-lg cursor-pointer"
+                  className="h-6 px-2 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 rounded-lg cursor-pointer"
                 >
                   {testingKey ? (
                     <>
@@ -887,7 +872,7 @@ export default function MedicalRecordsInsights() {
                 }}
                 className="h-10 rounded-xl border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white"
               />
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 Your key is stored in your browser session (<code className="text-slate-600">localStorage</code>) and tested against Google Generative Language APIs.
               </p>
             </div>
@@ -912,7 +897,7 @@ export default function MedicalRecordsInsights() {
                       {testResult.availableModels.map((m) => (
                         <span
                           key={m}
-                          className="px-1.5 py-0.5 rounded-md bg-white/80 border border-emerald-200 text-[10px] font-mono text-emerald-800"
+                          className="px-1.5 py-0.5 rounded-md bg-white/80 border border-emerald-200 text-[11px] tabular-nums text-emerald-800"
                         >
                           {m}
                         </span>
@@ -939,7 +924,7 @@ export default function MedicalRecordsInsights() {
             </Button>
             <Button
               onClick={handleSaveApiKey}
-              className="h-9 px-5 rounded-xl bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold text-xs gap-1.5 shadow-sm cursor-pointer"
+              className="h-9 px-5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs gap-1.5 shadow-sm cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" />
               Save & Run OCR
@@ -950,7 +935,7 @@ export default function MedicalRecordsInsights() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteTargetId} onOpenChange={(open) => { if (!open) setDeleteTargetId(null); }}>
-        <AlertDialogContent className="border-slate-100 bg-white text-slate-800 shadow-2xl rounded-2xl">
+        <AlertDialogContent className="pt-form border-slate-100 bg-white text-slate-800 shadow-2xl rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-slate-900 font-bold">Delete lab report?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-500 text-xs">

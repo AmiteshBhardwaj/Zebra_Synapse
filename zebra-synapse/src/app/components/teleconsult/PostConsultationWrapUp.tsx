@@ -117,12 +117,16 @@ Doctor Advice & Next Steps:
       return;
     }
 
+    if (!user?.id || !patientId) {
+      toast.error("A linked patient and a signed-in clinician are required to send this note.");
+      return;
+    }
     setIsSending(true);
 
-    const docId = user?.id || "c887c92e-c384-4078-8e7e-047176611af9";
-    const docName = profile?.full_name || "Dr. Amelia Hart";
-    const patId = patientId || "cfa35490-81c9-433e-a535-13a235cbe43c";
-    const patName = patientName || "Maya Thompson";
+    const docId = user.id;
+    const docName = profile?.full_name || "Doctor";
+    const patId = patientId;
+    const patName = patientName || "Patient";
 
     // Format final message content delivered to Patient Messages section
     const formattedContent = `📋 TELECONSULTATION CLINICAL NOTE
@@ -267,67 +271,29 @@ ${noteText}`;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
-      {/* Top Banner / Session Recap Header */}
-      <div className="rounded-[26px] bg-gradient-to-r from-[#3E36B0] via-[#4A42C4] to-[#6A61EB] p-6 md:p-8 text-white shadow-xl shadow-[#3E36B0]/15 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 right-36 w-48 h-48 bg-[#A8DEF7]/20 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-1.5 max-w-xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold text-[#A8DEF7] border border-white/20 backdrop-blur-sm">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              Call Concluded
-            </span>
-            <span className="rounded-full bg-emerald-400 text-slate-900 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-              Note Writing Mode
-            </span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight font-['Manrope']">
-            Teleconsultation Note for {patientName || "Patient"}
-          </h1>
-          <p className="text-xs md:text-sm text-white/80 leading-relaxed font-medium">
-            Session #{consultationId} • Complete your consultation note below. Once sent, it will be immediately delivered to the patient's messages section.
+      <header className="clinic-heading">
+        <div>
+          <h1>Teleconsultation note for {patientName || "Patient"}</h1>
+          <p className="flex flex-wrap items-center gap-2">
+            <Clock size={16} /> {formatDuration(callDurationSec)} · {waitingQueueCount} waiting
           </p>
         </div>
-
-        {/* Quick Stats Pill */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2">
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 px-4 py-2 flex items-center gap-3 text-xs">
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#A8DEF7]" />
-              <div>
-                <span className="text-[10px] text-white/70 block">Call Duration</span>
-                <span className="font-bold text-white text-xs">{formatDuration(callDurationSec)}</span>
-              </div>
-            </div>
-            <div className="h-6 w-px bg-white/20" />
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-emerald-300" />
-              <div>
-                <span className="text-[10px] text-white/70 block">Waiting Queue</span>
-                <span className="font-bold text-white text-xs">
-                  {waitingQueueCount > 0 ? `${waitingQueueCount} Waiting` : "Queue Ready"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
+        <button className="clinic-button" onClick={onContinueTeleconsult}>Back to queue</button>
+      </header>
       {/* Main Content Area */}
       {!isSent ? (
         /* Dedicated Note Writing Workstation */
-        <div className="rounded-[26px] bg-white border border-slate-200/80 p-6 sm:p-8 space-y-6 shadow-sm">
+        <div className="clinic-panel p-5 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#3E36B0]/10 text-[#3E36B0]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2856eb]/10 text-[#2856eb]">
                 <FileEdit className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-[#111111] font-['Manrope']">
+                <h2 className="text-base sm:text-lg font-semibold text-[#101c38] tracking-tight">
                   Write Teleconsultation Note
                 </h2>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-sm text-slate-500 font-medium">
                   Document clinical observations, diagnosis, dietary advice, or prescription notes for the patient.
                 </p>
               </div>
@@ -340,9 +306,9 @@ ${noteText}`;
               size="sm"
               onClick={handleAiPolish}
               disabled={isAiPolishing}
-              className="h-9 px-3.5 rounded-xl border-[#3E36B0]/30 bg-[#F4F6FC] text-[#3E36B0] hover:bg-[#D8D9FF] text-xs font-bold gap-1.5 shadow-xs cursor-pointer"
+              className="h-9 px-3.5 rounded-xl border-[#2856eb]/30 bg-[#f5f8fe] text-[#2856eb] hover:bg-[#D8D9FF] text-sm font-bold gap-1.5 shadow-xs cursor-pointer"
             >
-              <Sparkles className={`w-3.5 h-3.5 ${isAiPolishing ? "animate-spin text-amber-500" : "text-[#3E36B0]"}`} />
+              <Sparkles className={`w-3.5 h-3.5 ${isAiPolishing ? "animate-spin text-amber-500" : "text-[#2856eb]"}`} />
               <span>{isAiPolishing ? "Structuring Note..." : "AI Format Clinical Note"}</span>
             </Button>
           </div>
@@ -350,8 +316,8 @@ ${noteText}`;
           {/* 1-Click Quick Templates */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0">
-                Quick Templates:
+              <span className="text-[13px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
+                Templates
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {CLINICAL_TEMPLATES.map((tmpl) => (
@@ -359,9 +325,9 @@ ${noteText}`;
                     key={tmpl.label}
                     type="button"
                     onClick={() => handleApplyTemplate(tmpl.content)}
-                    className="text-xs px-3 py-1 rounded-xl border border-slate-200 bg-[#FAFBFD] hover:border-[#3E36B0] hover:bg-[#F4F6FC] text-slate-700 font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                    className="text-sm px-3 py-1 rounded-xl border border-slate-200 bg-[#FAFBFD] hover:border-[#2856eb] hover:bg-[#f5f8fe] text-slate-700 font-semibold transition-all cursor-pointer flex items-center gap-1.5"
                   >
-                    <Plus className="w-3 h-3 text-[#3E36B0]" />
+                    <Plus className="w-3 h-3 text-[#2856eb]" />
                     {tmpl.label}
                   </button>
                 ))}
@@ -372,25 +338,25 @@ ${noteText}`;
           {/* Clinical Note Textarea */}
           <div className="space-y-2">
             <textarea
-              autoFocus
+              aria-label="Teleconsultation note"
               value={clinicalNotes}
               onChange={(e) => setClinicalNotes(e.target.value)}
               placeholder="Type your teleconsultation note here... (e.g. Diagnosis, physical observations, prescription recommendations, dietary adjustments, follow-up plan)"
-              className="w-full h-64 sm:h-72 rounded-2xl border border-slate-200 bg-[#F4F6FC] p-4 text-xs sm:text-sm text-[#111111] placeholder:text-slate-400 focus:border-[#3E36B0] focus:ring-2 focus:ring-[#3E36B0]/15 outline-none resize-none leading-relaxed font-mono"
+              className="w-full h-64 sm:h-72 rounded-2xl border border-slate-200 bg-[#f5f8fe] p-4 text-sm text-[#101c38] placeholder:text-slate-500 focus:border-[#2856eb] focus:ring-2 focus:ring-[#2856eb]/15 outline-none resize-none leading-relaxed "
             />
-            <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <div className="flex items-center justify-between text-[13px] text-slate-500 px-1">
               <span>Supports multi-line clinical text, bullet points, and SOAP format</span>
               <span>{clinicalNotes.length} characters</span>
             </div>
           </div>
 
-          {/* Primary Action Button */}
+          {!patientId && <p role="status" className="text-sm text-amber-800">This visit has no linked patient. You can copy your notes before leaving.</p>}
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
             <Button
               type="button"
               onClick={handleSendNote}
-              disabled={isSending || !clinicalNotes.trim()}
-              className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-gradient-to-r from-[#3E36B0] via-[#4A42C4] to-[#6A61EB] hover:from-[#312B91] hover:to-[#554CD8] text-white font-extrabold text-sm shadow-lg shadow-[#3E36B0]/25 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-50"
+              disabled={isSending || !clinicalNotes.trim() || !patientId || !user?.id}
+              className="clinic-action"
             >
               <Send className="w-4 h-4 text-[#A8DEF7]" />
               <span>{isSending ? "Sending Note to Patient..." : "Send Note to Patient Messages"}</span>
@@ -399,34 +365,34 @@ ${noteText}`;
         </div>
       ) : (
         /* Sent Confirmation State */
-        <div className="rounded-[26px] bg-white border border-slate-200/80 p-8 text-center space-y-6 shadow-sm animate-in zoom-in-95 duration-200">
+        <div className="clinic-panel p-6 text-center space-y-6 clinic-pop">
           <div className="w-16 h-16 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div className="space-y-2 max-w-lg mx-auto">
-            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider">
+            <span className="text-[13px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider">
               Teleconsultation Note Delivered
             </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-['Manrope']">
+            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
               Note Sent to {patientName || "Patient"}&apos;s Messages
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            <p className="text-sm text-slate-500 leading-relaxed">
               Your clinical note has been safely delivered to {patientName || "the patient"}&apos;s Messages section. They can review it and refer back to your recommendations at any time.
             </p>
           </div>
 
           {/* Sent Note Preview Box */}
-          <div className="max-w-xl mx-auto rounded-2xl border border-slate-200 bg-[#F4F6FC] p-4 text-left text-xs sm:text-sm text-slate-800 whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
+          <div className="max-w-xl mx-auto rounded-2xl border border-slate-200 bg-[#f5f8fe] p-4 text-left text-sm text-slate-800 whitespace-pre-wrap  max-h-48 overflow-y-auto leading-relaxed">
             {sentMessagePreview}
           </div>
 
           {/* Action Navigation Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
             <Button
               type="button"
               onClick={onContinueTeleconsult}
-              className="w-full sm:w-auto h-11 px-7 rounded-2xl bg-[#3E36B0] hover:bg-[#312B91] text-white font-bold text-xs shadow-md shadow-[#3E36B0]/20 cursor-pointer flex items-center gap-2"
+              className="w-full sm:w-auto h-11 px-7 rounded-2xl bg-[#2856eb] hover:bg-[#1944d4] text-white font-bold text-sm shadow-md shadow-[#2856eb]/20 cursor-pointer flex items-center gap-2"
             >
               <Users className="w-4 h-4 text-[#A8DEF7]" />
               <span>Return to Live Waiting Queue</span>
@@ -435,10 +401,10 @@ ${noteText}`;
             <Button
               type="button"
               variant="outline"
-              onClick={() => navigate(`/doctor/chat?patientId=${patientId || "pat_maya_thompson"}`)}
-              className="w-full sm:w-auto h-11 px-6 rounded-2xl text-xs font-bold border-slate-200 text-slate-700 hover:text-[#3E36B0] hover:bg-slate-50 cursor-pointer flex items-center gap-2"
+              onClick={() => navigate(`/doctor/chat?patientId=${patientId}`)}
+              className="w-full sm:w-auto h-11 px-6 rounded-2xl text-sm font-bold border-slate-200 text-slate-700 hover:text-[#2856eb] hover:bg-slate-50 cursor-pointer flex items-center gap-2"
             >
-              <MessageSquare className="w-4 h-4 text-[#3E36B0]" />
+              <MessageSquare className="w-4 h-4 text-[#2856eb]" />
               <span>Open Patient Messages</span>
             </Button>
 
@@ -446,9 +412,9 @@ ${noteText}`;
               type="button"
               variant="outline"
               onClick={onReturnToDashboard}
-              className="w-full sm:w-auto h-11 px-6 rounded-2xl text-xs font-semibold border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer flex items-center gap-2"
+              className="w-full sm:w-auto h-11 px-6 rounded-2xl text-sm font-semibold border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer flex items-center gap-2"
             >
-              <LayoutDashboard className="w-4 h-4 text-slate-400" />
+              <LayoutDashboard className="w-4 h-4 text-slate-500" />
               <span>Doctor Dashboard</span>
             </Button>
           </div>

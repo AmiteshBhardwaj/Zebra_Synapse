@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { format } from "date-fns";
 import { useSearchParams, useNavigate } from "react-router";
 import {
   AlertTriangle,
@@ -38,6 +39,7 @@ import {
 } from "../../components/ui/select";
 import {
   StatusPill,
+  portalPrimaryButtonClass,
   portalMutedPanelClass,
   portalPanelClass,
   portalSecondaryButtonClass,
@@ -54,7 +56,7 @@ import {
 export function getQuickDateISO(offsetDays = 0): string {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().split("T")[0];
+  return format(d, "yyyy-MM-dd");
 }
 
 export function getNextMondayISO(): string {
@@ -62,7 +64,7 @@ export function getNextMondayISO(): string {
   const day = d.getDay();
   const diff = day === 0 ? 1 : 8 - day;
   d.setDate(d.getDate() + diff);
-  return d.toISOString().split("T")[0];
+  return format(d, "yyyy-MM-dd");
 }
 
 export const CLINIC_TIME_SLOTS: Array<{ label: string; value: string }> = [
@@ -365,7 +367,7 @@ export default function Appointments() {
     }
   }, [searchParams]);
 
-  const todayStr = "2026-08-15";
+  const todayStr = getQuickDateISO();
 
   const upcomingAppointments = allAppointments.filter(
     (apt) => apt.status === "Confirmed" && apt.date >= todayStr
@@ -394,17 +396,17 @@ export default function Appointments() {
 
     setIsSavingSchedule(true);
     window.setTimeout(() => {
-      const pName = profile?.full_name || "Elena Rostova";
+      const pName = profile?.full_name || "Patient";
       const nextAppointment: DoctorAppointment = {
         id: `apt-req-${Date.now()}`,
         patientId: user?.id,
         patientName: pName,
-        patientAge: profile?.age || 29,
-        patientGender: profile?.gender || "Female",
+        patientAge: profile?.age ?? undefined,
+        patientGender: profile?.gender ?? undefined,
         patientEmail: user?.email || undefined,
         doctorName: matchedOption.doctor,
         specialty: matchedOption.specialty,
-        condition: requestReason.trim() || "Genomic Phenotype Follow-Up",
+        condition: requestReason.trim() || "Consultation",
         date: selectedDate,
         time: selectedTime.includes("M") ? selectedTime : formatTimeLabel(selectedTime),
         durationMinutes: 30,
@@ -538,59 +540,37 @@ export default function Appointments() {
   );
 
   return (
-    <div className="h-full flex flex-col p-3 sm:p-4 lg:p-5 max-w-[1600px] mx-auto overflow-hidden bg-[#f6f8f5]">
-      {/* 1. TOP HEADER */}
-      <header className="flex shrink-0 flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-2xl bg-white/75 backdrop-blur-md border border-white/90 px-3.5 py-2 sm:px-4.5 sm:py-2.5 shadow-[0_4px_20px_rgba(30,100,180,0.05)] mb-2.5 sm:mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-[#0099ff] shadow-sm">
-            <Calendar className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 font-['Manrope'] leading-tight">
-                Appointments
-              </h1>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#0284c7] uppercase tracking-wider font-['Manrope']">
-                Care Coordination
-              </span>
-            </div>
-            <p className="text-[11px] font-medium text-slate-400 leading-tight">
-              Request appointments with specialists, manage upcoming visits, and review clinical notes.
-            </p>
-          </div>
+    <div className="pt-page pt-appointments">
+      <header className="pt-heading">
+        <div>
+          <h1>Appointments</h1>
+          <p>Schedule a visit or review your care history.</p>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          <Button
-            onClick={() => setScheduleOpen(true)}
-            className="h-8.5 px-3.5 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(0,168,255,0.25)] hover:shadow-[0_6px_20px_rgba(0,168,255,0.35)] transition-all cursor-pointer font-['Manrope']"
-          >
-            <Send className="h-3.5 w-3.5" />
-            <span>Request Appointment</span>
-          </Button>
-        </div>
+        <Button onClick={() => setScheduleOpen(true)} className={portalPrimaryButtonClass}>
+          <Plus /> Request appointment
+        </Button>
       </header>
 
       {/* 2. MAIN 2-COLUMN DASHBOARD GRID */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4.5">
+      <div className="pt-briefer">
         {/* LEFT COLUMN: VISITS (Upcoming / Requested / Past) */}
-        <section className="lg:col-span-7 xl:col-span-7 flex flex-col min-h-0">
+        <section className="min-w-0">
           {/* Tab Filter Row */}
           <div className="flex items-center justify-between gap-2 mb-3 shrink-0 flex-wrap">
-            <div className="flex items-center gap-1.5 bg-slate-200/60 p-1 rounded-2xl">
+            <div className="pt-switch">
               <button
                 type="button"
                 onClick={() => setActiveTab("upcoming")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === "upcoming"
-                    ? "bg-[#00a8ff] text-white shadow-sm shadow-[#00a8ff]/25"
+                    ? "bg-primary text-white shadow-sm shadow-[#2856eb]/25"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Calendar className="h-3.5 w-3.5" />
                 <span>Upcoming</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
                     activeTab === "upcoming" ? "bg-white/30 text-white" : "bg-slate-300 text-slate-700"
                   }`}
                 >
@@ -603,15 +583,15 @@ export default function Appointments() {
                 onClick={() => setActiveTab("requested")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === "requested"
-                    ? "bg-[#00a8ff] text-white shadow-sm shadow-[#00a8ff]/25"
+                    ? "bg-primary text-white shadow-sm shadow-[#2856eb]/25"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Clock className="h-3.5 w-3.5" />
-                <span>Pending Requests</span>
+                <span>Pending</span>
                 {requestedAppointments.length > 0 && (
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                    className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
                       activeTab === "requested" ? "bg-white/30 text-white" : "bg-amber-400 text-slate-950 font-black"
                     }`}
                   >
@@ -625,14 +605,14 @@ export default function Appointments() {
                 onClick={() => setActiveTab("past")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === "past"
-                    ? "bg-[#00a8ff] text-white shadow-sm shadow-[#00a8ff]/25"
+                    ? "bg-primary text-white shadow-sm shadow-[#2856eb]/25"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>Past</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
                     activeTab === "past" ? "bg-white/30 text-white" : "bg-slate-300 text-slate-700"
                   }`}
                 >
@@ -641,17 +621,17 @@ export default function Appointments() {
               </button>
             </div>
 
-            <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline">
+            <span className="text-[11px] font-semibold text-slate-500 hidden sm:inline">
               {activeTab === "upcoming"
                 ? `${upcomingAppointments.length} confirmed visit${upcomingAppointments.length === 1 ? "" : "s"}`
                 : activeTab === "requested"
                 ? `${requestedAppointments.length} requested appointment${requestedAppointments.length === 1 ? "" : "s"}`
-                : `${pastAppointments.length} completed visit${pastAppointments.length === 1 ? "" : "s"}`}
+                : `${pastAppointments.length} past visit${pastAppointments.length === 1 ? "" : "s"}`}
             </span>
           </div>
 
           {/* Visits Cards Container with internal clean scrollbar */}
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
+          <div className="pt-list" key={activeTab}>
             {activeTab === "upcoming" && (
               <>
                 {upcomingAppointments.length > 0 ? (
@@ -664,10 +644,10 @@ export default function Appointments() {
                     return (
                       <article
                         key={appointment.id}
-                        className="rounded-[22px] border border-slate-100 bg-white p-4 sm:p-4.5 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-sky-200 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3"
+                        className="rounded-[20px] border border-slate-100 bg-white p-4 sm:p-4.5 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-blue-200 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3"
                       >
                         {/* Top: Doctor Info & Status */}
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <DoctorAvatarCircle
                               src={matchedDoctor?.avatar}
@@ -677,7 +657,7 @@ export default function Appointments() {
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight font-['Manrope'] truncate">
+                                <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
                                   {appointment.doctorName || "Consulting Physician"}
                                 </h3>
                               </div>
@@ -686,24 +666,24 @@ export default function Appointments() {
                               </p>
                             </div>
                           </div>
-                          <StatusPill status={appointment.status} className="shrink-0 text-[10px] py-0.5 px-2.5" />
+                          <StatusPill status={appointment.status} className="shrink-0 text-[11px] py-0.5 px-2.5" />
                         </div>
 
                         {/* Middle: Details Pill Row */}
                         <div className="rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-700">
                           <div className="flex items-center gap-1.5 text-slate-800">
-                            <Calendar className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                            <Calendar className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             <span>{formatDisplayDate(appointment.date)}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-slate-800">
-                            <Clock className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                            <Clock className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             <span>{appointment.time}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-slate-500 truncate max-w-[200px]">
                             {appointment.type === "teleconsult" ? (
                               <Video className="h-3.5 w-3.5 text-purple-600 shrink-0" />
                             ) : (
-                              <MapPin className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                              <MapPin className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             )}
                             <span className="truncate">{appointment.location || "Synapse Clinic"}</span>
                           </div>
@@ -714,7 +694,7 @@ export default function Appointments() {
                           {appointment.type === "teleconsult" ? (
                             <Button
                               type="button"
-                              className="h-9 px-3.5 rounded-xl bg-gradient-to-r from-[#0099ff] to-[#3b82f6] hover:from-[#0088e6] hover:to-[#2563eb] text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_3px_10px_rgba(0,153,255,0.25)] hover:shadow-[0_4px_14px_rgba(0,153,255,0.35)] transition-all cursor-pointer active:scale-[0.98]"
+                              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-[0.98]"
                               onClick={() =>
                                 navigate(
                                   `/patient/teleconsult?id=${appointment.id}&doctor=${encodeURIComponent(
@@ -753,10 +733,10 @@ export default function Appointments() {
                     );
                   })
                 ) : (
-                  <div className="rounded-[22px] border border-dashed border-slate-200 bg-white/60 p-8 text-center text-xs text-slate-400">
+                  <div className="pt-no-visits">
                     <Calendar className="h-8 w-8 mx-auto text-slate-300 mb-2" />
                     <p className="font-semibold text-slate-600">No upcoming visits scheduled.</p>
-                    <p className="mt-1 text-[11px] text-slate-400">Click &quot;Request Appointment&quot; to choose a doctor and submit a consultation request.</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Choose a doctor and request a time that works for you.</p>
                   </div>
                 )}
               </>
@@ -776,14 +756,14 @@ export default function Appointments() {
                     return (
                       <article
                         key={appointment.id}
-                        className={`rounded-[22px] border p-4 sm:p-4.5 transition-all duration-200 flex flex-col justify-between gap-3 shadow-xs ${
+                        className={`rounded-[20px] border p-4 sm:p-4.5 transition-all duration-200 flex flex-col justify-between gap-3 shadow-xs ${
                           isRejected
                             ? "bg-slate-50/80 border-slate-200"
                             : "bg-amber-50/30 border-amber-200/90 hover:border-amber-300 ring-1 ring-amber-400/20"
                         }`}
                       >
                         {/* Top: Doctor Info & Status */}
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <DoctorAvatarCircle
                               src={matchedDoctor?.avatar}
@@ -793,12 +773,12 @@ export default function Appointments() {
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight font-['Manrope'] truncate">
+                                <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
                                   {appointment.doctorName || "Consulting Specialist"}
                                 </h3>
                                 {appointment.urgency && appointment.urgency !== "normal" && (
                                   <span
-                                    className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                                       appointment.urgency === "urgent"
                                         ? "bg-rose-100 text-rose-800 border border-rose-300"
                                         : "bg-orange-100 text-orange-800 border border-orange-300"
@@ -815,7 +795,7 @@ export default function Appointments() {
                           </div>
 
                           <span
-                            className={`shrink-0 text-[10px] font-extrabold py-1 px-3 rounded-full border ${
+                            className={`shrink-0 text-[11px] font-bold py-1 px-3 rounded-full border ${
                               isRejected
                                 ? "bg-rose-50 text-rose-700 border-rose-200"
                                 : "bg-amber-100 text-amber-900 border-amber-300 shadow-xs flex items-center gap-1.5 animate-pulse"
@@ -840,7 +820,7 @@ export default function Appointments() {
                             {appointment.type === "teleconsult" ? (
                               <Video className="h-3.5 w-3.5 text-purple-600 shrink-0" />
                             ) : (
-                              <MapPin className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                              <MapPin className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             )}
                             <span className="truncate">
                               {appointment.type === "teleconsult" ? "Virtual Video Consult" : "In-Person Clinic Visit"}
@@ -851,7 +831,7 @@ export default function Appointments() {
                         {/* Request Reason & Notes */}
                         {appointment.condition && (
                           <div className="text-xs text-slate-700 bg-white/70 rounded-xl p-2.5 border border-slate-100">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">
                               Clinical Reason & Symptoms
                             </p>
                             <p className="font-medium text-slate-800">{appointment.condition}</p>
@@ -864,7 +844,7 @@ export default function Appointments() {
                         {/* Doctor Rejection Note if Rejected */}
                         {isRejected && appointment.rejectionReason && (
                           <div className="text-xs text-rose-800 bg-rose-50/60 rounded-xl p-2.5 border border-rose-100">
-                            <p className="text-[10px] font-bold text-rose-500 uppercase tracking-wider mb-0.5">
+                            <p className="text-[11px] font-bold text-rose-500 uppercase tracking-wider mb-0.5">
                               Physician Feedback / Alternative
                             </p>
                             <p className="font-medium">{appointment.rejectionReason}</p>
@@ -873,7 +853,7 @@ export default function Appointments() {
 
                         {/* Bottom: Action Buttons */}
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                          <p className="text-[11px] text-slate-400 italic">
+                          <p className="text-[11px] text-slate-500 italic">
                             {isRejected
                               ? "You can request a different appointment date or doctor below."
                               : "The doctor will accept or adjust your slot shortly."}
@@ -883,7 +863,7 @@ export default function Appointments() {
                             {isRejected ? (
                               <Button
                                 type="button"
-                                className="h-8.5 px-3 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] text-white font-bold text-xs shadow-sm cursor-pointer"
+                                className="h-8.5 px-3 rounded-xl bg-primary hover:bg-[#1744cf] text-white font-bold text-xs shadow-sm cursor-pointer"
                                 onClick={() => {
                                   if (matchedDoctor) setSelectedDoctor(matchedDoctor.value);
                                   setScheduleOpen(true);
@@ -908,15 +888,15 @@ export default function Appointments() {
                     );
                   })
                 ) : (
-                  <div className="rounded-[22px] border border-dashed border-amber-200/80 bg-amber-50/20 p-8 text-center text-xs text-slate-400">
+                  <div className="rounded-[20px] border border-dashed border-amber-200/80 bg-amber-50/20 p-8 text-center text-xs text-slate-500">
                     <Clock className="h-8 w-8 mx-auto text-amber-400/80 mb-2" />
                     <p className="font-bold text-slate-700">No pending appointment requests</p>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-[11px] text-slate-500">
                       When you send an appointment request to a doctor, it will appear here with live review status.
                     </p>
                     <Button
                       onClick={() => setScheduleOpen(true)}
-                      className="mt-3 h-8.5 px-3.5 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] text-white font-bold text-xs cursor-pointer shadow-sm"
+                      className="mt-3 h-8.5 px-3.5 rounded-xl bg-primary hover:bg-[#1744cf] text-white font-bold text-xs cursor-pointer shadow-sm"
                     >
                       <Plus className="h-3.5 w-3.5 mr-1" />
                       <span>Request Appointment</span>
@@ -938,9 +918,9 @@ export default function Appointments() {
                     return (
                       <article
                         key={appointment.id}
-                        className="rounded-[22px] border border-slate-100 bg-white p-4 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-slate-200 transition-all duration-200 flex flex-col justify-between gap-3"
+                        className="rounded-[20px] border border-slate-100 bg-white p-4 text-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-slate-200 transition-all duration-200 flex flex-col justify-between gap-3"
                       >
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <DoctorAvatarCircle
                               src={matchedDoctor?.avatar}
@@ -949,26 +929,26 @@ export default function Appointments() {
                               className="h-10 w-10 sm:h-11 sm:w-11 shrink-0"
                             />
                             <div className="min-w-0">
-                              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight font-['Manrope'] truncate">
+                              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
                                 {appointment.doctorName || "Doctor"}
                               </h3>
                               <p className="text-xs text-slate-500 font-medium truncate mt-0.5">{appointment.specialty || "General Medicine"}</p>
                             </div>
                           </div>
-                          <StatusPill status={appointment.status} className="shrink-0 text-[10px] py-0.5 px-2.5" />
+                          <StatusPill status={appointment.status} className="shrink-0 text-[11px] py-0.5 px-2.5" />
                         </div>
 
                         <div className="rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold text-slate-700">
                           <div className="flex items-center gap-1.5">
-                            <Calendar className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                            <Calendar className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             <span>{formatDisplayDate(appointment.date)}</span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <Clock className="h-3.5 w-3.5 text-lime-600 shrink-0" />
+                            <Clock className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             <span>{appointment.time}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-slate-500 truncate max-w-[200px]">
-                            <MapPin className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                            <MapPin className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                             <span className="truncate">{appointment.location || "Synapse Clinic"}</span>
                           </div>
                         </div>
@@ -979,7 +959,7 @@ export default function Appointments() {
                             className={`h-8.5 px-3 text-xs rounded-xl active:scale-[0.98] ${portalSecondaryButtonClass}`}
                             onClick={() => handleViewNotes(appointment)}
                           >
-                            <FileText className="h-3.5 w-3.5 mr-1 text-[#0099ff]" />
+                            <FileText className="h-3.5 w-3.5 mr-1 text-primary" />
                             View Notes
                           </Button>
                         </div>
@@ -987,7 +967,7 @@ export default function Appointments() {
                     );
                   })
                 ) : (
-                  <div className="rounded-[22px] border border-dashed border-slate-200 bg-white/60 p-8 text-center text-xs text-slate-400">
+                  <div className="pt-no-visits">
                     <Clock className="h-8 w-8 mx-auto text-slate-300 mb-2" />
                     <p className="font-semibold text-slate-600">No past visits on record.</p>
                   </div>
@@ -998,23 +978,21 @@ export default function Appointments() {
         </section>
 
         {/* RIGHT COLUMN: CONSULTING DOCTORS & QUICK CARE ASSIST */}
-        <section className="lg:col-span-5 xl:col-span-5 flex flex-col min-h-0 gap-3">
+        <section className="pt-aside">
           {/* Consulting Doctor Panel */}
-          <div className="rounded-[24px] bg-white border border-slate-100 p-4 sm:p-4.5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col min-h-0 flex-1">
+          <div className="rounded-[20px] bg-white border border-slate-100 p-4 sm:p-4.5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col min-h-0 flex-1">
             {/* Header */}
             <div className="flex items-center justify-between mb-3 shrink-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900 font-['Manrope'] tracking-tight">
-                  Consulting Doctor
+                <h2 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+                  Find a doctor
                 </h2>
-                <span className="inline-flex items-center rounded-lg border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#0284c7]">
-                  Linked Team
-                </span>
+
               </div>
               <button
                 type="button"
                 onClick={() => setAllDoctorsModalOpen(true)}
-                className="text-xs font-bold text-[#0099ff] hover:text-sky-600 transition-colors cursor-pointer"
+                className="text-xs font-bold text-primary hover:text-blue-600 transition-colors cursor-pointer"
               >
                 See all
               </button>
@@ -1022,10 +1000,10 @@ export default function Appointments() {
 
             {/* Doctors List */}
             <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
-              {doctorOptions.slice(0, 3).map((doctor, idx) => (
+              {doctorOptions.slice(0, 3).map((doctor) => (
                 <div
                   key={doctor.value}
-                  className="flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-2xl bg-[#f8fafd]/80 border border-slate-100 hover:border-sky-200 hover:bg-white transition-all duration-200 group"
+                  className="flex items-center justify-between gap-2 py-3 border-t border-slate-100"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <DoctorAvatarCircle
@@ -1039,16 +1017,10 @@ export default function Appointments() {
                         <h4 className="text-xs sm:text-sm font-bold text-slate-900 leading-tight truncate">
                           {doctor.doctor}
                         </h4>
-                        {idx === 0 && (
-                          <span className="rounded-md bg-[#dcfce7] text-[#15803d] text-[9px] font-bold px-1.5 py-0.2 shrink-0">
-                            Primary
-                          </span>
-                        )}
+
                       </div>
-                      <p className="text-[11px] font-medium text-slate-400 truncate mt-0.5">
-                        {idx === 0
-                          ? "Hypertension"
-                          : doctor.specialty.includes(" - ")
+                      <p className="text-[11px] font-medium text-slate-500 truncate mt-0.5">
+                        {doctor.specialty.includes(" - ")
                           ? doctor.specialty.split(" - ")[0]
                           : doctor.specialty}
                       </p>
@@ -1061,7 +1033,7 @@ export default function Appointments() {
                       setSelectedDoctor(doctor.value);
                       setScheduleOpen(true);
                     }}
-                    className="shrink-0 h-8.5 px-3 rounded-full bg-[#00a8ff] hover:bg-[#0095e6] active:scale-[0.98] text-white font-semibold text-xs flex items-center gap-1 shadow-[0_3px_10px_rgba(0,168,255,0.2)] hover:shadow-[0_4px_14px_rgba(0,168,255,0.3)] transition-all duration-200 cursor-pointer"
+                    className="shrink-0 h-9 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-primary font-semibold text-sm flex items-center gap-1 transition-colors"
                   >
                     <span>Request</span>
                     <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -1072,22 +1044,22 @@ export default function Appointments() {
           </div>
 
           {/* Quick Virtual Care Card */}
-          <div className="rounded-[22px] bg-gradient-to-br from-sky-50 via-sky-50/60 to-blue-50/40 border border-sky-100 p-3.5 shrink-0 flex items-center justify-between gap-3 shadow-sm">
+          <div className="rounded-[20px] bg-gradient-to-br from-blue-50 via-blue-50/60 to-blue-50/40 border border-blue-100 p-3.5 shrink-0 flex items-center justify-between gap-3 shadow-sm">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#00a8ff] text-white flex items-center justify-center shadow-sm shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm shrink-0">
                 <Sparkles className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900">Virtual Clinic & Telehealth</h4>
-                <p className="text-[10px] sm:text-[11px] text-slate-500">Live HD consults with specialist doctors</p>
+                <h4 className="text-xs font-bold text-slate-900">Video consultation</h4>
+                <p className="text-[11px] text-slate-500">Find an available doctor</p>
               </div>
             </div>
             <Button
               size="sm"
               onClick={() => navigate("/patient/teleconsult")}
-              className="h-8 px-3 rounded-xl bg-white hover:bg-sky-50 text-[#0099ff] border border-sky-200 font-bold text-xs shadow-none cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-white hover:bg-blue-50 text-primary border border-blue-200 font-bold text-xs shadow-none cursor-pointer"
             >
-              Start Room
+              Get started
             </Button>
           </div>
         </section>
@@ -1097,26 +1069,10 @@ export default function Appointments() {
 
       {/* REQUEST / SCHEDULE MODAL */}
       <Dialog open={scheduleOpen} onOpenChange={handleScheduleOpenChange}>
-        <DialogContent className="sm:max-w-[560px] p-5 sm:p-6 rounded-[28px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="space-y-2 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0099ff] border border-sky-100 shadow-sm">
-                <Send className="h-5 w-5 stroke-[2.2]" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900 font-['Manrope']">
-                    Request Specialist Appointment
-                  </DialogTitle>
-                  <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[9px] font-bold text-[#0284c7] uppercase tracking-wider">
-                    Care Request
-                  </span>
-                </div>
-                <DialogDescription className="text-xs text-slate-500 mt-0.5">
-                  Choose a doctor, preferred date & time, and provide your clinical visit reason.
-                </DialogDescription>
-              </div>
-            </div>
+        <DialogContent className="pt-form sm:max-w-[560px] p-5 sm:p-6 rounded-[20px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
+          <DialogHeader className="border-b border-slate-100 pb-4 pr-6 text-left">
+            <DialogTitle className="text-xl text-slate-900">Request appointment</DialogTitle>
+            <DialogDescription>Choose your doctor and preferred time.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3.5 pt-1">
@@ -1124,18 +1080,18 @@ export default function Appointments() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="doctor" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Stethoscope className="h-3.5 w-3.5 text-[#0099ff]" />
+                  <Stethoscope className="h-3.5 w-3.5 text-primary" />
                   <span>Select Doctor</span>
                 </Label>
                 {selectedDoctor && (
-                  <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                     Specialist Selected
                   </span>
                 )}
               </div>
 
               <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
-                <SelectTrigger id="doctor" className="h-11 rounded-2xl border-slate-200 bg-slate-50/60 hover:bg-white text-slate-900 focus-visible:border-[#00a8ff] focus-visible:ring-[2px] focus-visible:ring-[#00a8ff]/20 transition-all">
+                <SelectTrigger id="doctor" className="h-11 rounded-2xl border-slate-200 bg-slate-50/60 hover:bg-white text-slate-900 focus-visible:border-primary focus-visible:ring-[2px] focus-visible:ring-[#2856eb]/20 transition-all">
                   {selectedDoctor ? (
                     (() => {
                       const doc = doctorOptions.find((d) => d.value === selectedDoctor);
@@ -1146,7 +1102,7 @@ export default function Appointments() {
                             src={doc.value === "chloe-menon" ? undefined : doc.avatar}
                             name={doc.doctor}
                             initials={doc.initials}
-                            className="h-6 w-6 text-[10px] shrink-0"
+                            className="h-6 w-6 text-[11px] shrink-0"
                           />
                           <div className="truncate">
                             <span className="font-bold text-slate-900 text-xs mr-2">{doc.doctor}</span>
@@ -1166,20 +1122,20 @@ export default function Appointments() {
                     <SelectItem
                       key={doctor.value}
                       value={doctor.value}
-                      className="rounded-xl py-2 px-3 text-slate-700 focus:bg-sky-50 focus:text-slate-900 cursor-pointer text-xs my-0.5"
+                      className="rounded-xl py-2 px-3 text-slate-700 focus:bg-blue-50 focus:text-slate-900 cursor-pointer text-xs my-0.5"
                     >
                       <div className="flex items-center gap-2.5 w-full">
                         <DoctorAvatarCircle
                           src={doctor.value === "chloe-menon" ? undefined : doctor.avatar}
                           name={doctor.doctor}
                           initials={doctor.initials}
-                          className="h-7 w-7 text-[10px] shrink-0"
+                          className="h-7 w-7 text-[11px] shrink-0"
                         />
                         <div className="flex flex-col min-w-0 text-left">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-900 text-xs">{doctor.doctor}</span>
                             {doctor.rating && (
-                              <span className="text-[10px] font-semibold text-amber-600 flex items-center gap-0.5">
+                              <span className="text-[11px] font-semibold text-amber-600 flex items-center gap-0.5">
                                 ★ {doctor.rating}
                               </span>
                             )}
@@ -1207,7 +1163,7 @@ export default function Appointments() {
                     onClick={() => setRequestType("in-person")}
                     className={`h-9 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       requestType === "in-person"
-                        ? "bg-[#00a8ff] text-white border-[#00a8ff] shadow-sm"
+                        ? "bg-primary text-white border-primary shadow-sm"
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -1249,7 +1205,7 @@ export default function Appointments() {
                             ? "bg-rose-600 text-white border-rose-600 shadow-sm"
                             : u.id === "priority"
                             ? "bg-orange-500 text-white border-orange-500 shadow-sm"
-                            : "bg-[#00a8ff] text-white border-[#00a8ff] shadow-sm"
+                            : "bg-primary text-white border-primary shadow-sm"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
@@ -1264,7 +1220,7 @@ export default function Appointments() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="date" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-[#0099ff]" />
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
                   <span>Preferred Date</span>
                 </Label>
                 {selectedDate && (
@@ -1287,7 +1243,7 @@ export default function Appointments() {
                     onClick={() => setSelectedDate(qd.value)}
                     className={`px-2.5 py-0.8 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
                       selectedDate === qd.value
-                        ? "bg-[#00a8ff] text-white shadow-sm font-bold"
+                        ? "bg-primary text-white shadow-sm font-bold"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -1297,12 +1253,12 @@ export default function Appointments() {
               </div>
 
               <div className="relative">
-                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                 <Input
                   id="date"
                   type="date"
                   min={getQuickDateISO(0)}
-                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-[#00a8ff] focus-visible:ring-[2px] focus-visible:ring-[#00a8ff]/20 transition-all font-medium text-xs"
+                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-[2px] focus-visible:ring-[#2856eb]/20 transition-all font-medium text-xs"
                   value={selectedDate}
                   onChange={(event) => setSelectedDate(event.target.value)}
                 />
@@ -1313,7 +1269,7 @@ export default function Appointments() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="time" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-[#0099ff]" />
+                  <Clock className="h-3.5 w-3.5 text-primary" />
                   <span>Time & Slot</span>
                 </Label>
                 {selectedTime && (
@@ -1331,9 +1287,9 @@ export default function Appointments() {
                       key={slot.value}
                       type="button"
                       onClick={() => setSelectedTime(slot.value)}
-                      className={`py-1 px-1.5 rounded-lg text-[10px] font-semibold text-center transition-all cursor-pointer ${
+                      className={`py-1 px-1.5 rounded-lg text-[11px] font-semibold text-center transition-all cursor-pointer ${
                         isActive
-                          ? "bg-[#00a8ff] text-white shadow-sm font-bold ring-2 ring-[#00a8ff]/30"
+                          ? "bg-primary text-white shadow-sm font-bold ring-2 ring-[#2856eb]/30"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -1344,11 +1300,11 @@ export default function Appointments() {
               </div>
 
               <div className="relative">
-                <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                 <Input
                   id="time"
                   type="time"
-                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-[#00a8ff] focus-visible:ring-[2px] focus-visible:ring-[#00a8ff]/20 transition-all font-medium text-xs"
+                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-[2px] focus-visible:ring-[#2856eb]/20 transition-all font-medium text-xs"
                   value={selectedTime}
                   onChange={(event) => setSelectedTime(event.target.value)}
                 />
@@ -1366,7 +1322,7 @@ export default function Appointments() {
                 placeholder="e.g. Joint pain flare, ECG follow-up, Medication review..."
                 value={requestReason}
                 onChange={(e) => setRequestReason(e.target.value)}
-                className="h-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-[#00a8ff] text-xs font-medium"
+                className="h-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-primary text-xs font-medium"
               />
             </div>
 
@@ -1384,7 +1340,7 @@ export default function Appointments() {
                 type="button"
                 onClick={handleSendAppointmentRequest}
                 disabled={!isScheduleReady || isSavingSchedule}
-                className="flex-1 h-10 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,168,255,0.28)] hover:shadow-[0_6px_22px_rgba(0,168,255,0.38)] transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-10 rounded-xl bg-primary hover:bg-[#1744cf] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isSavingSchedule ? (
                   <>
@@ -1394,7 +1350,7 @@ export default function Appointments() {
                 ) : (
                   <>
                     <Send className="h-4 w-4 stroke-[2.2]" />
-                    <span>Send Appointment Request</span>
+                    <span>Send request</span>
                   </>
                 )}
               </button>
@@ -1405,15 +1361,15 @@ export default function Appointments() {
 
       {/* ALL DOCTORS BROWSE MODAL ("See all") */}
       <Dialog open={allDoctorsModalOpen} onOpenChange={setAllDoctorsModalOpen}>
-        <DialogContent className="sm:max-w-[650px] p-5 sm:p-6 rounded-[28px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[85vh] flex flex-col">
+        <DialogContent className="pt-form sm:max-w-[650px] p-5 sm:p-6 rounded-[20px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[85vh] flex flex-col">
           <DialogHeader className="space-y-2 pb-3 border-b border-slate-100 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0099ff] border border-sky-100">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-primary border border-blue-100">
                   <Stethoscope className="h-5 w-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900 font-['Manrope']">
+                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                     All Consulting Specialists
                   </DialogTitle>
                   <DialogDescription className="text-xs text-slate-500">
@@ -1425,7 +1381,7 @@ export default function Appointments() {
 
             {/* Search filter */}
             <div className="relative pt-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <Input
                 placeholder="Search by specialist name or department..."
                 value={doctorSearchQuery}
@@ -1441,7 +1397,7 @@ export default function Appointments() {
               filteredModalDoctors.map((doc) => (
                 <div
                   key={doc.value}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#f8fafc] border border-slate-100 hover:border-sky-200 hover:bg-white transition-all"
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#f8fafc] border border-slate-100 hover:border-blue-200 hover:bg-white transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <DoctorAvatarCircle
@@ -1456,15 +1412,15 @@ export default function Appointments() {
                           {doc.doctor}
                         </h4>
                         {doc.rating && (
-                          <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded-md">
+                          <span className="text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded-md">
                             ★ {doc.rating}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                        {doc.specialty} • <span className="text-slate-400">{doc.experience || "Specialist"}</span>
+                        {doc.specialty} • <span className="text-slate-500">{doc.experience || "Specialist"}</span>
                       </p>
-                      <p className="text-[10px] text-slate-400 truncate">{doc.hospital || "Synapse Center"}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{doc.hospital || "Synapse Center"}</p>
                     </div>
                   </div>
 
@@ -1475,7 +1431,7 @@ export default function Appointments() {
                       setSelectedDoctor(doc.value);
                       setScheduleOpen(true);
                     }}
-                    className="shrink-0 h-8.5 px-3.5 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] text-white font-semibold text-xs flex items-center gap-1 shadow-sm transition-all cursor-pointer"
+                    className="shrink-0 h-8.5 px-3.5 rounded-xl bg-primary hover:bg-[#1744cf] text-white font-semibold text-xs flex items-center gap-1 shadow-sm transition-all cursor-pointer"
                   >
                     <span>Book</span>
                     <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -1483,7 +1439,7 @@ export default function Appointments() {
                 </div>
               ))
             ) : (
-              <p className="text-xs text-slate-400 text-center py-6">No specialists found matching your search.</p>
+              <p className="text-xs text-slate-500 text-center py-6">No specialists found matching your search.</p>
             )}
           </div>
         </DialogContent>
@@ -1491,7 +1447,7 @@ export default function Appointments() {
 
       {/* RESCHEDULE MODAL */}
       <Dialog open={rescheduleOpen} onOpenChange={handleRescheduleOpenChange}>
-        <DialogContent className="sm:max-w-[520px] p-5 sm:p-6 rounded-[28px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="pt-form sm:max-w-[520px] p-5 sm:p-6 rounded-[20px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
           <DialogHeader className="space-y-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 shadow-sm">
@@ -1499,10 +1455,10 @@ export default function Appointments() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900 font-['Manrope']">
+                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                     Reschedule Appointment
                   </DialogTitle>
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800 uppercase tracking-wider">
+                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 uppercase tracking-wider">
                     Adjustment
                   </span>
                 </div>
@@ -1534,7 +1490,7 @@ export default function Appointments() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="reschedule-date" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-[#0099ff]" />
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
                   <span>New Date</span>
                 </Label>
                 {rescheduleDate && (
@@ -1557,7 +1513,7 @@ export default function Appointments() {
                     onClick={() => setRescheduleDate(qd.value)}
                     className={`px-2.5 py-0.8 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
                       rescheduleDate === qd.value
-                        ? "bg-[#00a8ff] text-white shadow-sm font-bold"
+                        ? "bg-primary text-white shadow-sm font-bold"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -1567,12 +1523,12 @@ export default function Appointments() {
               </div>
 
               <div className="relative">
-                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                 <Input
                   id="reschedule-date"
                   type="date"
                   min={getQuickDateISO(0)}
-                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-[#00a8ff] focus-visible:ring-[2px] focus-visible:ring-[#00a8ff]/20 transition-all font-medium text-xs"
+                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-[2px] focus-visible:ring-[#2856eb]/20 transition-all font-medium text-xs"
                   value={rescheduleDate}
                   onChange={(event) => setRescheduleDate(event.target.value)}
                 />
@@ -1583,7 +1539,7 @@ export default function Appointments() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="reschedule-time" className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-[#0099ff]" />
+                  <Clock className="h-3.5 w-3.5 text-primary" />
                   <span>New Time</span>
                 </Label>
                 {rescheduleTime && (
@@ -1601,9 +1557,9 @@ export default function Appointments() {
                       key={slot.value}
                       type="button"
                       onClick={() => setRescheduleTime(slot.value)}
-                      className={`py-1 px-1.5 rounded-lg text-[10px] font-semibold text-center transition-all cursor-pointer ${
+                      className={`py-1 px-1.5 rounded-lg text-[11px] font-semibold text-center transition-all cursor-pointer ${
                         isActive
-                          ? "bg-[#00a8ff] text-white shadow-sm font-bold ring-2 ring-[#00a8ff]/30"
+                          ? "bg-primary text-white shadow-sm font-bold ring-2 ring-[#2856eb]/30"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -1614,11 +1570,11 @@ export default function Appointments() {
               </div>
 
               <div className="relative">
-                <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                 <Input
                   id="reschedule-time"
                   type="time"
-                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-[#00a8ff] focus-visible:ring-[2px] focus-visible:ring-[#00a8ff]/20 transition-all font-medium text-xs"
+                  className="h-10 pl-10 rounded-xl border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-[2px] focus-visible:ring-[#2856eb]/20 transition-all font-medium text-xs"
                   value={rescheduleTime}
                   onChange={(event) => setRescheduleTime(event.target.value)}
                 />
@@ -1639,7 +1595,7 @@ export default function Appointments() {
                 type="button"
                 onClick={handleConfirmReschedule}
                 disabled={!isRescheduleReady || isSavingReschedule}
-                className="flex-1 h-10 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,168,255,0.28)] hover:shadow-[0_6px_22px_rgba(0,168,255,0.38)] transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-10 rounded-xl bg-primary hover:bg-[#1744cf] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isSavingReschedule ? (
                   <>
@@ -1660,18 +1616,18 @@ export default function Appointments() {
 
       {/* NOTES MODAL */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
-        <DialogContent className="sm:max-w-[500px] p-5 sm:p-6 rounded-[28px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="pt-form sm:max-w-[500px] p-5 sm:p-6 rounded-[20px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
           <DialogHeader className="space-y-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0099ff] border border-sky-100 shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-primary border border-blue-100 shadow-sm">
                 <FileText className="h-5 w-5 stroke-[2.2]" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900 font-['Manrope']">
+                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                     Appointment Notes
                   </DialogTitle>
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-800 uppercase tracking-wider">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
                     Completed Visit
                   </span>
                 </div>
@@ -1689,7 +1645,7 @@ export default function Appointments() {
                 className="h-10 w-10 shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-[9px] uppercase tracking-wider font-bold text-slate-400">Consulting Specialist</p>
+                <p className="text-xs tracking-wide font-bold text-slate-500">Consulting Specialist</p>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">{selectedAppointment?.doctor || selectedAppointment?.doctorName || "—"}</p>
                 <p className="text-[11px] text-slate-500">{selectedAppointment?.specialty ?? "Clinical Consultation"}</p>
               </div>
@@ -1697,8 +1653,8 @@ export default function Appointments() {
 
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5">
-                <p className="text-[9px] uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1">
-                  <Calendar className="h-3 w-3 text-[#0099ff]" />
+                <p className="text-xs tracking-wide font-bold text-slate-500 flex items-center gap-1">
+                  <Calendar className="h-3 w-3 text-primary" />
                   <span>Visit Date</span>
                 </p>
                 <p className="mt-0.5 text-xs font-bold text-slate-900">
@@ -1706,8 +1662,8 @@ export default function Appointments() {
                 </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-2.5">
-                <p className="text-[9px] uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-[#0099ff]" />
+                <p className="text-xs tracking-wide font-bold text-slate-500 flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-primary" />
                   <span>Time</span>
                 </p>
                 <p className="mt-0.5 text-xs font-bold text-slate-900">{selectedAppointment?.time ?? "—"}</p>
@@ -1716,7 +1672,7 @@ export default function Appointments() {
 
             <div className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
               <div className="mb-1.5 flex items-center gap-1.5 text-slate-900">
-                <FileText className="h-3.5 w-3.5 text-[#0099ff]" />
+                <FileText className="h-3.5 w-3.5 text-primary" />
                 <p className="text-xs font-bold">Clinical Notes & Recommendations</p>
               </div>
               <p className="text-xs leading-relaxed text-slate-600">
@@ -1727,7 +1683,7 @@ export default function Appointments() {
             <div className="pt-1 flex justify-end">
               <Button
                 type="button"
-                className="h-9 px-5 rounded-xl bg-[#00a8ff] hover:bg-[#0095e6] text-white font-bold text-xs shadow-sm cursor-pointer"
+                className="h-9 px-5 rounded-xl bg-primary hover:bg-[#1744cf] text-white font-bold text-xs shadow-sm cursor-pointer"
                 onClick={() => setNotesOpen(false)}
               >
                 Done
@@ -1739,7 +1695,7 @@ export default function Appointments() {
 
       {/* CANCEL MODAL */}
       <Dialog open={cancelOpen} onOpenChange={handleCancelOpenChange}>
-        <DialogContent className="sm:max-w-[480px] p-5 sm:p-6 rounded-[28px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="pt-form sm:max-w-[480px] p-5 sm:p-6 rounded-[20px] bg-white border border-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto">
           <DialogHeader className="space-y-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 shadow-sm">
@@ -1747,10 +1703,10 @@ export default function Appointments() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900 font-['Manrope']">
+                  <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                     Cancel Appointment
                   </DialogTitle>
-                  <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[9px] font-bold text-rose-700 uppercase tracking-wider">
+                  <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 uppercase tracking-wider">
                     Cancellation
                   </span>
                 </div>

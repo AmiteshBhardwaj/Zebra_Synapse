@@ -1384,6 +1384,11 @@ export function getNutritionPlans(
   return plans;
 }
 
+function trendLabel({ label, delta, unit, direction }: BiomarkerTrend) {
+  const change = delta == null ? "" : ` (${delta > 0 ? "+" : ""}${delta} ${unit})`;
+  return `${label} · ${direction}${change}`;
+}
+
 export function getWellnessTips(
   panel: LabPanelRow,
   trends?: BiomarkerTrendMap,
@@ -1410,7 +1415,7 @@ export function getWellnessTips(
         title: `Target upward shift in ${names}`,
         category: "Lifestyle & Recovery",
         impactLevel: "High Priority",
-        triggeredBy: `Multi-Report Trajectory: ${firstTrend.label} shifted by ${firstTrend.deltaText || "unfavorable delta"}`,
+        triggeredBy: trendLabel(firstTrend),
         detail: `Longitudinal analysis across your uploaded reports indicates a worsening trajectory in ${names}. Targeted intervention can help reverse this upward trend before it establishes a higher baseline.`,
         actionSteps: [
           "Prioritize 7.5–8 hours of uninterrupted nocturnal sleep to regulate cortisol and inflammatory cytokines.",
@@ -1425,7 +1430,7 @@ export function getWellnessTips(
         title: `Sustain positive momentum in ${names}`,
         category: "Lifestyle & Recovery",
         impactLevel: "Maintenance",
-        triggeredBy: `Multi-Report Trajectory: ${firstTrend.label} improved by ${firstTrend.deltaText || "favorable delta"}`,
+        triggeredBy: trendLabel(firstTrend),
         detail: `Your consecutive lab reports demonstrate measurable improvement in ${names}. Your current dietary and movement habits are yielding tangible biological benefits.`,
         actionSteps: [
           "Maintain your current dietary structure and physical activity consistency.",

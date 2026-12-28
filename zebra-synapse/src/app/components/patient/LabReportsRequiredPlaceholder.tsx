@@ -16,23 +16,14 @@ type Props = {
 export default function LabReportsRequiredPlaceholder({ title, description }: Props) {
   return (
     <PatientPortalPage>
-      <PatientPageHero
-        eyebrow="Patient Portal"
-        title={title}
-        description={description}
-        icon={FileUp}
-        meta={[
-          { label: "Status", value: "Upload required" },
-          { label: "Source", value: "Health Overview" },
-        ]}
-      />
+      <PatientPageHero title={title} description={description} />
       <EmptyStateCard
         icon={FileUp}
-        title="Lab reports required"
-        description="This section uses data from your uploaded lab files. Upload at least one report from Health Overview first. After upload, charts and recommendations can be tied to your results."
+        title="Add your first lab report"
+        description="Upload a recent report to see how this section relates to your results."
         action={
           <Button asChild className={portalPrimaryButtonClass}>
-            <Link to="/patient">Go to Health Overview</Link>
+            <Link to="/patient#upload"><FileUp /> Upload report</Link>
           </Button>
         }
       />

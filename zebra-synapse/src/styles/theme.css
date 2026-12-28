@@ -2,82 +2,48 @@
 
 :root {
   --font-size: 16px;
-  --background: #f6f8f5;
-  --foreground: #0f172a;
+  --ink: #101c38;
+  --slate: #52637c;
+  --blue: #2856eb;
+  --ice: #edf3ff;
+  --background: #f5f8fe;
+  --foreground: #101c38;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #101c38;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #84cc16;
+  --popover-foreground: #101c38;
+  --primary: #2856eb;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  --secondary-foreground: #101c38;
   --muted: #f8fafc;
-  --muted-foreground: #64748b;
-  --accent: #f4f7f4;
-  --accent-foreground: #0f172a;
+  --muted-foreground: #52637c;
+  --accent: #edf3ff;
+  --accent-foreground: #101c38;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --border: #dce4f1;
+  --input: #dce4f1;
   --input-background: #ffffff;
   --switch-background: #cbd5e1;
   --font-weight-semibold: 600;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: #84cc16;
-  --chart-1: #84cc16;
-  --chart-2: #f97316;
-  --chart-3: #06b6d4;
-  --chart-4: #8b5cf6;
+  --ring: #2856eb;
+  --chart-1: #2856eb;
+  --chart-2: #ff9959;
+  --chart-3: #16b5b0;
+  --chart-4: #8975dd;
   --chart-5: #f43f5e;
-  --radius: 20px;
+  --radius: 16px;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #84cc16;
+  --sidebar-foreground: #101c38;
+  --sidebar-primary: #2856eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f7f4;
-  --sidebar-accent-foreground: #0f172a;
+  --sidebar-accent: #edf3ff;
+  --sidebar-accent-foreground: #101c38;
   --sidebar-border: #f1f5f9;
-  --sidebar-ring: #84cc16;
-}
-
-.dark {
-  --background: #f6f8f5;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #84cc16;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
-  --accent: #f4f7f4;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #84cc16;
-  --font-weight-semibold: 600;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: #84cc16;
-  --chart-2: #f97316;
-  --chart-3: #06b6d4;
-  --chart-4: #8b5cf6;
-  --chart-5: #f43f5e;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #84cc16;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f7f4;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #f1f5f9;
-  --sidebar-ring: #84cc16;
+  --sidebar-ring: #2856eb;
 }
 
 @theme inline {
@@ -110,7 +76,7 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-xl: 20px;
+  --radius-xl: 16px;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -128,13 +94,13 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-width: 320px;
     overflow-x: hidden;
-    background-color: #f6f8f5;
+    background-color: #f5f8fe;
   }
 
   /**
@@ -150,28 +116,28 @@
     font-size: var(--text-2xl);
     font-weight: var(--font-weight-semibold);
     line-height: 1.4;
-    font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
+    font-family: var(--font-sans);
   }
 
   h2 {
     font-size: var(--text-xl);
     font-weight: var(--font-weight-semibold);
     line-height: 1.4;
-    font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
+    font-family: var(--font-sans);
   }
 
   h3 {
     font-size: var(--text-lg);
     font-weight: var(--font-weight-semibold);
     line-height: 1.4;
-    font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
+    font-family: var(--font-sans);
   }
 
   h4 {
     font-size: var(--text-base);
     font-weight: var(--font-weight-semibold);
     line-height: 1.4;
-    font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
+    font-family: var(--font-sans);
   }
 
   label {
@@ -199,109 +165,46 @@
   }
 
   ::selection {
-    background: rgba(132, 204, 22, 0.24);
-    color: #365314;
+    background: #d7e6ff;
+    color: #102759;
   }
 }
 
-@layer utilities {
-  .clinical-grid {
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
+@layer base {
+  button:enabled, [role='button']:not([aria-disabled='true']), summary {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .clinical-surface {
-    background: #ffffff;
-    border: 1px solid #f1f5f9;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.02);
+  :focus-visible {
+    outline: 3px solid #2856eb;
+    outline-offset: 4px;
   }
 
-  .clinical-text-gradient {
-    background: linear-gradient(135deg, #0f172a 0%, #15803d 52%, #84cc16 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .glass-panel {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  }
-
-  .neon-glow {
-    text-shadow: 0 0 10px rgba(132, 204, 22, 0.4);
-  }
-
-  .neon-glow-blue {
-    text-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
-  }
+  h1, h2, h3, h4 { letter-spacing: -0.035em; }
+  html { scroll-padding-top: 1rem; }
 }
 
-@keyframes dnaFloat {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-16px) rotate(1.5deg);
-  }
+.zs-brand {
+  color: var(--ink);
+  font: 690 23px/1 var(--font-sans);
+  letter-spacing: -.055em;
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: .48em;
+  vertical-align: middle;
 }
+.zs-brand img { width: 1.56em; height: 1.56em; flex: none; }
+@media (max-width: 640px) { .zs-brand { font-size: 19px; } }
 
-@keyframes dnaPulseFloat {
-  0%, 100% {
-    transform: translateY(-6px) scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: translateY(6px) scale(1.015);
-    opacity: 0.84;
-  }
-}
-
-@keyframes dnaShimmer {
-  0% {
-    stroke-dashoffset: 600;
-  }
-  100% {
-    stroke-dashoffset: -600;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-/* --- Doctor Dashboard Modern Theme (Poppins + Indigo Design System) --- */
-.font-poppins {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-
-.doc-gradient-card {
-  background: linear-gradient(135deg, #a8def7 0%, #d8d9ff 50%, #c4b5fd 100%);
-}
-
-.doc-primary-btn {
-  background-color: #3e36b0;
-  color: #ffffff;
-  transition: all 0.2s ease;
-}
-
-.doc-primary-btn:hover {
-  background-color: #312b91;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px -4px rgba(62, 54, 176, 0.35);
-}
-
-.doc-panel-shadow {
-  box-shadow: 0 10px 30px -5px rgba(62, 54, 176, 0.07), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
-}
-
-.doc-hover-card {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.doc-hover-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px -4px rgba(62, 54, 176, 0.12);
-}
-
